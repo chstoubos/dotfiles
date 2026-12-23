@@ -131,17 +131,16 @@ function M.setup(servers)
     callback = function(args)
       local map = function(keys, func, desc, mode)
         mode = mode or 'n'
-        vim.keymap.set(mode, keys, func, { buffer = args.buf, desc = 'LSP: ' .. desc })
+        vim.keymap.set(mode, keys, func, { buf = args.buf, desc = 'LSP: ' .. desc })
       end
 
       -- Jump to the definition of the word under your cursor.
       --  This is where a variable was first declared, or where a function is defined, etc.
-      --  To jump back, press <C-t>. Multiple results go to the quickfix list.
-      --  reuse_win: if the target file is already open in another window, jump
+      --  To jump back, press <C-t>. Since Nvim 0.13 every jump (even a single
+      --  result) goes through a new quickfix list, so 'switchbuf' (options.lua)
+      --  applies: if the target file is already open in another window, jump
       --  there instead (then use <C-w>p to go back, <C-t> is per-window).
-      map('gd', function()
-        vim.lsp.buf.definition { reuse_win = true }
-      end, '[G]oto [D]efinition')
+      map('gd', vim.lsp.buf.definition, '[G]oto [D]efinition')
 
       -- WARN: This is not Goto Definition, this is Goto Declaration.
       --  For example, in C this would take you to the header.
@@ -174,24 +173,24 @@ function M.setup(servers)
       -- Document highlight (only if supported)
       if client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight, bufnr) then
         -- Avoid duplicates when a second capable client attaches to the same buffer
-        vim.api.nvim_clear_autocmds { group = hl_group, buffer = bufnr }
-        vim.api.nvim_clear_autocmds { group = detach_group, buffer = bufnr }
+        vim.api.nvim_clear_autocmds { group = hl_group, buf = bufnr }
+        vim.api.nvim_clear_autocmds { group = detach_group, buf = bufnr }
 
         vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
           group = hl_group,
-          buffer = bufnr,
+          buf = bufnr,
           callback = vim.lsp.buf.document_highlight,
         })
 
         vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
           group = hl_group,
-          buffer = bufnr,
+          buf = bufnr,
           callback = vim.lsp.buf.clear_references,
         })
 
         vim.api.nvim_create_autocmd('LspDetach', {
           group = detach_group,
-          buffer = bufnr,
+          buf = bufnr,
           callback = function(ev)
             -- Keep highlights if another attached client still provides them (e.g. eslint leaving while vtsls stays)
             local method = vim.lsp.protocol.Methods.textDocument_documentHighlight
@@ -203,7 +202,7 @@ function M.setup(servers)
 
             -- bufnr may not be the current buffer when a client detaches
             vim.lsp.util.buf_clear_references(bufnr)
-            vim.api.nvim_clear_autocmds { group = hl_group, buffer = bufnr }
+            vim.api.nvim_clear_autocmds { group = hl_group, buf = bufnr }
           end,
         })
       end
@@ -213,7 +212,7 @@ function M.setup(servers)
         vim.keymap.set('n', '<leader>th', function()
           local enabled = vim.lsp.inlay_hint.is_enabled { bufnr = bufnr }
           vim.lsp.inlay_hint.enable(not enabled, { bufnr = bufnr })
-        end, { buffer = bufnr, desc = 'Toggle inlay hints' })
+        end, { buf = bufnr, desc = 'Toggle inlay hints' })
       end
     end,
   })

@@ -32,14 +32,12 @@ function M.setup()
 
   vim.keymap.set({ 'n', 'v' }, '<Space>', '<Nop>', { silent = true })
 
-  -- Unmap Q
-  vim.keymap.set('n', 'Q', '<nop>')
-
   -- Drop the default insert-mode signature help; blink.cmp's <C-k> covers it
   vim.keymap.del('i', '<C-s>')
 
-  -- Clear highlights on search when pressing <Esc> in normal mode
-  vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<CR>')
+  -- Clear search highlights and multicursors (Q, zq) when pressing <Esc> in
+  -- normal mode. The default <C-l> does both, but vim-tmux-navigator takes it.
+  vim.keymap.set('n', '<Esc>', '<cmd>nohlsearch<Bar>call nvim_buf_clear_namespace(0, nvim_create_namespace("nvim.multicursor"), 0, -1)<CR>')
 
   -- Diagnostics (all open buffers) in the quickfix list rather than the location
   -- list, so they share one window with grr's references instead of stacking.

@@ -10,7 +10,7 @@ function M.setup()
     desc = 'Highlight when yanking (copying) text',
     group = yank_group,
     callback = function()
-      vim.hl.on_yank()
+      vim.hl.hl_op()
     end,
   })
 

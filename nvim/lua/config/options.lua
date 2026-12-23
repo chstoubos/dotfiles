@@ -47,6 +47,10 @@ function M.setup()
   vim.o.splitright = true
   vim.o.splitbelow = true
 
+  -- Quickfix jumps (including LSP gd/gD) go to a window that already shows the
+  -- file; from the quickfix window itself, otherwise to the previous window
+  vim.o.switchbuf = 'useopen,uselast'
+
   -- Control how to show whitespace characters
   vim.o.list = true
   vim.opt.listchars = { tab = '» ', trail = '·', nbsp = '␣' }
