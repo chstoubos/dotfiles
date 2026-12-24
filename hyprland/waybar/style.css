@@ -1,0 +1,85 @@
+/* Tokyo Night */
+@define-color foreground #a9b1d6;
+@define-color background #1a1b26;
+
+* {
+  background-color: @background;
+  color: @foreground;
+  border: none;
+  border-radius: 0;
+  min-height: 0;
+  font-family: 'JetBrainsMono Nerd Font';
+  font-size: 17px;
+}
+
+.modules-left  { margin-left: 8px; }
+.modules-right { margin-right: 8px; }
+
+#workspaces button {
+  all: initial;
+  padding: 0 6px;
+  margin: 0 1.5px;
+  min-width: 9px;
+}
+
+#workspaces button.empty { opacity: 0.5; }
+/* Current workspace: filled square with a dark number */
+#workspaces button.active {
+  opacity: 1;
+  margin: 6px 1.5px;
+  background-color: @foreground;
+  border-radius: 5px;
+}
+#workspaces button.active * {
+  background-color: transparent;
+  color: @background;
+  font-weight: bold;
+}
+
+#cpu,
+#battery,
+#pulseaudio,
+#custom-logo {
+  min-width: 12px;
+  margin: 0 7.5px;
+}
+
+/* Icon size (text uses the font-size at the top) */
+#custom-logo,
+#custom-notification,
+#custom-capslock,
+#language,
+#bluetooth,
+#network,
+#pulseaudio,
+#battery { font-size: 20px; }
+
+#custom-logo       { margin-right: 16px; }
+#tray              { margin-right: 16px; }
+#custom-capslock   { min-width: 20px; margin-right: 17px; color: #565f89; }
+#custom-capslock.on { color: #e0af68; }
+#language          { margin-right: 17px; }
+#bluetooth         { margin-right: 17px; }
+#network           { margin-right: 13px; }
+#clock             { margin-left: 8.75px; }
+
+#custom-notification {
+  min-width: 20px;
+  margin-left: 12px;
+}
+#custom-notification.dnd-notification,
+#custom-notification.dnd-none { color: #565f89; }
+#custom-notification.notification { color: #7aa2f7; }
+
+#idle_inhibitor {
+  min-width: 20px;
+  margin-left: 10px;
+  padding-right: 5px;  /* keeps the wide eye icon from being cut off */
+  font-size: 18px;
+}
+#idle_inhibitor.activated { color: #a55555; }
+
+#battery.warning  { color: #e0af68; }
+#battery.critical { color: #f7768e; }
+
+tooltip { padding: 2px; }

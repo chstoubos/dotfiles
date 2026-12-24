@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Simple power menu in the launcher's style.
+choice=$(printf '%s\n' \
+  "  Lock" \
+  "󰤄  Suspend" \
+  "󰜉  Restart" \
+  "󰐥  Shutdown" \
+  "󰍃  Log out" | fuzzel --dmenu --prompt="󰐥  " --lines=5 --width=25)
+
+case "$choice" in
+  *Lock)     loginctl lock-session ;;
+  *Suspend)  systemctl suspend ;;
+  *Restart)  systemctl reboot ;;
+  *Shutdown) systemctl poweroff ;;
+  *"Log out") uwsm stop ;;
+esac

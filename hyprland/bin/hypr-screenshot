@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Screenshot to clipboard and ~/Pictures/Screenshots.
+# Usage: hypr-screenshot [region|full]
+dir="${XDG_PICTURES_DIR:-$HOME/Pictures}/Screenshots"
+mkdir -p "$dir"
+file="$dir/screenshot-$(date +%Y-%m-%d_%H-%M-%S).png"
+
+if [ "${1:-region}" = "full" ]; then
+  grim "$file" || exit 1
+else
+  region=$(slurp -d) || exit 0
+  grim -g "$region" "$file" || exit 1
+fi
+
+wl-copy < "$file"
+notify-send -i "$file" "Screenshot copied & saved" "$file"

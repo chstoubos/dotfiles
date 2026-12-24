@@ -1,0 +1,137 @@
+// Omarchy-style top bar, with the Omarchy-specific and AI modules removed.
+{
+  "reload_style_on_change": true,
+  "layer": "top",
+  "position": "top",
+  "spacing": 0,
+  "height": 36,
+  "modules-left": ["custom/logo", "hyprland/workspaces"],
+  "modules-center": ["clock", "custom/notification", "idle_inhibitor"],
+  "modules-right": ["tray", "custom/capslock", "hyprland/language", "bluetooth", "network", "pulseaudio", "battery"],
+
+  "hyprland/workspaces": {
+    "on-click": "activate",
+    "format": "{icon}",
+    "format-icons": {
+      "default": "\uea71",
+      "1": "1", "2": "2", "3": "3", "4": "4", "5": "5",
+      "6": "6", "7": "7", "8": "8", "9": "9", "10": "10"
+    },
+    "persistent-workspaces": { "1": [], "2": [], "3": [], "4": [], "5": [],
+                               "6": [], "7": [], "8": [], "9": [], "10": [] }
+  },
+
+  "custom/logo": {
+    "format": "\uf303",
+    "on-click": "pkill fuzzel || fuzzel",
+    "on-click-right": "~/.local/bin/hypr-power-menu",
+    "tooltip-format": "Apps (Super + Space)\nRight-click: power menu"
+  },
+
+  "clock": {
+    "format": "{:L%A %H:%M}",
+    "tooltip-format": "<tt>{calendar}</tt>",
+    "calendar": {
+      "mode": "month",
+      "format": { "today": "<span color='#7aa2f7'><b>{}</b></span>" }
+    },
+    "on-click": "swaync-client -t -sw"
+  },
+
+  // Bell: shows unread notifications and Do Not Disturb.
+  // Click opens the notification panel, right-click toggles Do Not Disturb.
+  "custom/notification": {
+    "tooltip": false,
+    "format": "{icon}",
+    "format-icons": {
+      "notification": "󱅫",
+      "none": "󰂚",
+      "dnd-notification": "󰂛",
+      "dnd-none": "󰂛",
+      "inhibited-notification": "󱅫",
+      "inhibited-none": "󰂚",
+      "dnd-inhibited-notification": "󰂛",
+      "dnd-inhibited-none": "󰂛"
+    },
+    "return-type": "json",
+    "exec-if": "which swaync-client",
+    "exec": "swaync-client -swb",
+    "on-click": "swaync-client -t -sw",
+    "on-click-right": "swaync-client -d -sw",
+    "escape": true
+  },
+
+  "idle_inhibitor": {
+    "format": "{icon}",
+    "format-icons": { "activated": "󰅶", "deactivated": "\uf06e" },
+    "tooltip-format-activated": "Staying awake",
+    "tooltip-format-deactivated": ""
+  },
+
+  // Dimmed when Caps Lock is off, yellow when on
+  "custom/capslock": {
+    "exec": "~/.config/waybar/capslock.sh",
+    "return-type": "json"
+  },
+
+  // Keyboard layout. Alt + Shift or a click switches it.
+  "hyprland/language": {
+    "format": "{}",
+    "format-en": "🇺🇸",
+    "format-gr": "🇬🇷",
+    "tooltip-format": "{long}",
+    "on-click": "hyprctl switchxkblayout all next"
+  },
+
+  "network": {
+    "format-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+    "format": "{icon}",
+    "format-wifi": "{icon}",
+    "format-ethernet": "󰀂",
+    "format-disconnected": "󰤮",
+    "tooltip-format-wifi": "{essid} ({frequency} GHz)",
+    "tooltip-format-ethernet": "Connected",
+    "tooltip-format-disconnected": "Disconnected",
+    "interval": 3,
+    "spacing": 1,
+    "on-click": "alacritty --class TUI.float -e nmtui"
+  },
+
+  "battery": {
+    "format": "{capacity}% {icon}",
+    "format-discharging": "{icon}",
+    "format-charging": "{icon}",
+    "format-plugged": "\uf1e6",
+    "format-icons": {
+      "charging": ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"],
+      "default": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
+    },
+    "format-full": "󰂅",
+    "tooltip-format-discharging": "{power:>1.0f}W↓ {capacity}%",
+    "tooltip-format-charging": "{power:>1.0f}W↑ {capacity}%",
+    "interval": 5,
+    "states": { "warning": 20, "critical": 10 }
+  },
+
+  "bluetooth": {
+    "format": "\uf294",
+    "format-off": "󰂲",
+    "format-disabled": "󰂲",
+    "format-connected": "󰂱",
+    "format-no-controller": "",
+    "tooltip-format": "Devices connected: {num_connections}",
+    "on-click": "alacritty --class TUI.float -e bluetui"
+  },
+
+  "pulseaudio": {
+    "format": "{icon}",
+    "on-click": "alacritty --class TUI.float -e wiremix",
+    "on-click-right": "pamixer -t",
+    "tooltip-format": "Playing at {volume}%",
+    "scroll-step": 5,
+    "format-muted": "\ueee8",
+    "format-icons": { "headphone": "\uf025", "headset": "\uf025", "default": ["\uf026", "\uf027", "\uf028"] }
+  },
+
+  "tray": { "icon-size": 21, "spacing": 17 }
+}

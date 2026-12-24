@@ -1,0 +1,84 @@
+/* Notification popups + panel in the Omarchy style (Tokyo Night).
+   swaync loads its own default stylesheet first; this file only overrides it. */
+
+:root {
+  --cc-bg: rgba(26, 27, 38, 0.98);
+
+  --noti-border-color: #7aa2f7;
+  --noti-bg: 26, 27, 38;
+  --noti-bg-alpha: 1;
+  --noti-bg-darker: #16161e;
+  --noti-bg-hover: #292e42;
+  --noti-bg-focus: rgba(41, 46, 66, 0.6);
+  --noti-close-bg: #292e42;
+  --noti-close-bg-hover: #414868;
+
+  --text-color: #a9b1d6;
+  --text-color-disabled: #565f89;
+  --bg-selected: #7aa2f7;
+
+  --border: 2px solid var(--noti-border-color);
+  --border-radius: 0;
+  --notification-shadow: none;
+
+  --font-size-body: 14px;
+  --font-size-summary: 14px;
+}
+
+* {
+  font-family: 'JetBrainsMono Nerd Font', sans-serif;
+}
+
+/* Square close buttons */
+.close-button {
+  border-radius: 0;
+}
+
+/* Panel: square, thin light border like the launcher */
+.control-center {
+  border: 2px solid #a9b1d6;
+  border-radius: 0;
+}
+
+/* Notifications inside the panel use a quieter border than popups */
+.control-center .control-center-list .notification {
+  border: 1px solid #292e42;
+}
+
+.widget-title > label {
+  font-size: 1.1rem;
+  font-weight: bold;
+}
+
+.widget-title > button,
+.widget-dnd switch,
+.widget-dnd switch slider {
+  border-radius: 0;
+}
+
+.widget-title > button {
+  background: #292e42;
+  color: #a9b1d6;
+  border: none;
+  box-shadow: none;
+}
+
+.widget-title > button:hover {
+  background: #414868;
+}
+
+.widget-dnd label {
+  font-size: 1rem;
+}
+
+.widget-dnd switch:checked {
+  background: #7aa2f7;
+}
+
+.widget-calendar .calendar-container calendar {
+  border: 1px solid #292e42;
+}
+
+.widget-calendar .calendar-container .day-label {
+  color: #7aa2f7;
+}
