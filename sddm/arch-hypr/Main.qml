@@ -1,0 +1,308 @@
+// arch-hypr SDDM theme: Tokyo Night, square, minimal.
+// Based on Omarchy's SDDM theme (MIT, see LICENSE), with a user and session
+// picker added and the image assets replaced by plain shapes.
+//
+// Click the user or session name for a menu (Up/Down, Enter and Esc work in it).
+// With a single user, the name is plain text. The gear at the bottom left has
+// Reboot and Power off.
+
+import QtQuick 2.15
+
+Rectangle {
+  id: root
+  width: 1920
+  height: 1080
+  color: "#1a1b26"
+
+  // Tokyo Night
+  readonly property color fg:     "#a9b1d6"
+  readonly property color bright: "#c0caf5"
+  readonly property color dim:    "#565f89"
+  readonly property color accent: "#7aa2f7"
+  readonly property color red:    "#f7768e"
+  readonly property string font:  "JetBrainsMono Nerd Font"
+
+  // Scale everything with the screen height (1.0 at 1080p)
+  readonly property real s: Math.max(1, height / 1080)
+
+  property int userIndex: userModel.lastIndex >= 0 ? userModel.lastIndex : 0
+  property int sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
+  property bool loginFailed: false
+  property bool busy: false
+
+  // Dropdown: which list it shows ("user", "session", "power" or "" when
+  // closed) and the highlighted row (-1 = none)
+  property string menuFor: ""
+  property int menuIndex: 0
+  readonly property bool menuOpen: menuFor !== ""
+  readonly property bool manyUsers: users.count > 1
+
+  ListModel {
+    id: powerModel
+    ListElement { name: "Reboot" }
+    ListElement { name: "Power off" }
+  }
+
+  // Hidden lists that give us each user's and session's name
+  Repeater { id: users;    model: userModel;    delegate: Item { property string uname: model.name } }
+  Repeater { id: sessions; model: sessionModel; delegate: Item { property string sname: model.name } }
+
+  // Re-evaluated whenever the lists finish loading or the choice changes
+  readonly property string currentUser:    users.count > 0 && users.itemAt(userIndex) ? users.itemAt(userIndex).uname : ""
+  readonly property string currentSession: sessions.count > 0 && sessions.itemAt(sessionIndex) ? sessions.itemAt(sessionIndex).sname : ""
+
+  // First session whose name mentions uwsm, used when there's no saved choice
+  function uwsmSession() {
+    for (var i = 0; i < sessions.count; i++) {
+      var it = sessions.itemAt(i)
+      if (it && it.sname.toLowerCase().indexOf("uwsm") !== -1) return i
+    }
+    return 0
+  }
+
+  function openMenu(kind, label) {
+    menuFor = kind
+    if (menuList.count === 0) { closeMenu(); return }
+    // Nothing is highlighted in the power menu, so a stray Enter only closes it
+    menuIndex = kind === "user" ? userIndex : kind === "session" ? sessionIndex : -1
+    // Below the label, or above it when there's no room
+    var p = label.mapToItem(root, 0, 0)
+    var below = p.y + label.height + 8 * s
+    menu.x = Math.max(0, Math.min(kind === "power" ? p.x : p.x - 14 * s, width - menu.width))
+    menu.y = below + menu.height <= height ? below : Math.max(0, p.y - 8 * s - menu.height)
+    password.forceActiveFocus()
+  }
+  function closeMenu() { menuFor = "" }
+  function moveMenu(step) { menuIndex = menuIndex < 0 ? (step > 0 ? 0 : menuList.count - 1) : (menuIndex + step + menuList.count) % menuList.count }
+  function pick(i) {
+    if (menuFor === "power") {
+      if (i === 0) sddm.reboot()
+      else if (i === 1) sddm.powerOff()
+    }
+    else if (menuFor === "session") sessionIndex = i
+    else if (i !== userIndex) { userIndex = i; password.text = "" }
+    closeMenu()
+    password.forceActiveFocus()
+  }
+
+  // Keys while the dropdown is open; everything else is ignored until it closes
+  function menuKey(key) {
+    if (key === Qt.Key_Down) moveMenu(1)
+    else if (key === Qt.Key_Up) moveMenu(-1)
+    else if (key === Qt.Key_Return || key === Qt.Key_Enter) pick(menuIndex)
+    else if (key === Qt.Key_Escape) closeMenu()
+  }
+
+  function doLogin() {
+    if (busy) return
+    busy = true
+    sddm.login(currentUser, password.text, sessionIndex)
+  }
+
+  Connections {
+    target: sddm
+    function onLoginFailed() {
+      root.busy = false
+      password.text = ""        // clear first: editing the text resets the error
+      root.loginFailed = true
+      password.forceActiveFocus()
+    }
+    function onLoginSucceeded() { root.loginFailed = false }
+  }
+
+  Column {
+    anchors.centerIn: parent
+    spacing: 40 * root.s
+
+    // Arch logo, copied in from /usr/share/pixmaps during setup
+    Image {
+      id: logo
+      source: "logo.svg"
+      sourceSize.width: 520 * root.s
+      width: 520 * root.s
+      height: status === Image.Ready ? Math.round(width * implicitHeight / Math.max(1, implicitWidth)) : 0
+      fillMode: Image.PreserveAspectFit
+      smooth: true
+      anchors.horizontalCenter: parent.horizontalCenter
+    }
+
+    Column {
+      anchors.horizontalCenter: parent.horizontalCenter
+      spacing: 16 * root.s
+
+      Row {
+        anchors.horizontalCenter: parent.horizontalCenter
+        spacing: 15 * root.s
+
+        // Lock icon (Nerd Font glyph)
+        Text {
+          text: "\uf023"
+          font.family: root.font
+          font.pixelSize: 30 * root.s
+          color: root.loginFailed ? root.red : root.fg
+          anchors.verticalCenter: parent.verticalCenter
+        }
+
+        // Password box
+        Rectangle {
+          id: box
+          width: 286 * root.s
+          height: 48 * root.s
+          color: "transparent"
+          border.width: 2 * root.s
+          border.color: root.loginFailed ? root.red : (password.activeFocus ? root.fg : root.dim)
+
+          Row {
+            anchors.left: parent.left
+            anchors.leftMargin: 20 * root.s
+            anchors.verticalCenter: parent.verticalCenter
+            spacing: 5 * root.s
+            Repeater {
+              model: Math.min(password.text.length, 21)
+              Rectangle { width: 7 * root.s; height: 7 * root.s; color: root.fg }
+            }
+          }
+
+          TextInput {
+            id: password
+            anchors.fill: parent
+            anchors.leftMargin: 20 * root.s
+            anchors.rightMargin: 20 * root.s
+            verticalAlignment: TextInput.AlignVCenter
+            echoMode: TextInput.Password
+            font.family: root.font
+            font.pixelSize: 24 * root.s
+            color: "transparent"
+            selectionColor: "transparent"
+            selectedTextColor: "transparent"
+            cursorDelegate: Item {}
+            focus: true
+            onTextChanged: root.loginFailed = false
+
+            Keys.onPressed: function(event) {
+              if (root.menuOpen) { root.menuKey(event.key); event.accepted = true }
+              else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) { root.doLogin(); event.accepted = true }
+            }
+          }
+        }
+      }
+
+      // User · session (click for a menu; a single user is plain text)
+      Row {
+        anchors.horizontalCenter: parent.horizontalCenter
+        spacing: 12 * root.s
+
+        Text {
+          id: userLabel
+          text: root.currentUser + (root.manyUsers ? " \uf0d7" : "")
+          font.family: root.font
+          font.pixelSize: 14 * root.s
+          color: root.dim
+          MouseArea { anchors.fill: parent; enabled: root.manyUsers; cursorShape: Qt.PointingHandCursor; onClicked: root.openMenu("user", userLabel) }
+        }
+        Text { text: "·"; font.family: root.font; font.pixelSize: 14 * root.s; color: root.dim }
+        Text {
+          id: sessionLabel
+          text: root.currentSession + " \uf0d7"
+          font.family: root.font
+          font.pixelSize: 14 * root.s
+          color: root.accent
+          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.openMenu("session", sessionLabel) }
+        }
+      }
+    }
+  }
+
+  // Power menu (gear icon, Nerd Font glyph)
+  Text {
+    id: gear
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    anchors.margins: 24 * root.s
+    text: "\uf013"
+    font.family: root.font
+    font.pixelSize: 22 * root.s
+    color: root.menuFor === "power" ? root.accent : (gearMouse.containsMouse ? root.fg : root.dim)
+    MouseArea {
+      id: gearMouse
+      anchors.fill: parent
+      anchors.margins: -8 * root.s
+      hoverEnabled: true
+      cursorShape: Qt.PointingHandCursor
+      onClicked: root.openMenu("power", gear)
+    }
+  }
+
+  // Clock
+  Text {
+    id: clock
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    anchors.margins: 24 * root.s
+    font.family: root.font
+    font.pixelSize: 13 * root.s
+    color: root.dim
+    function tick() { text = Qt.formatDateTime(new Date(), "dddd HH:mm") }
+    Component.onCompleted: tick()
+    Timer { interval: 10000; running: true; repeat: true; onTriggered: clock.tick() }
+  }
+
+  // Clicking anywhere outside the dropdown closes it
+  MouseArea {
+    anchors.fill: parent
+    enabled: root.menuOpen
+    onClicked: root.closeMenu()
+  }
+
+  // User / session / power menu
+  Rectangle {
+    id: menu
+    visible: root.menuOpen
+    width: menuRows.width + 2 * border.width
+    height: menuList.count * 34 * root.s + 2 * border.width
+    color: root.color
+    border.width: 2 * root.s
+    border.color: root.accent
+
+    Column {
+      id: menuRows
+      x: menu.border.width
+      y: menu.border.width
+      width: (root.menuFor === "power" ? 150 : 300) * root.s
+
+      Repeater {
+        id: menuList
+        model: root.menuFor === "user" ? userModel : root.menuFor === "session" ? sessionModel : root.menuFor === "power" ? powerModel : null
+        Rectangle {
+          width: menuRows.width
+          height: 34 * root.s
+          color: index === root.menuIndex ? "#292e42" : "transparent"
+          Text {
+            anchors.left: parent.left
+            anchors.right: parent.right
+            anchors.leftMargin: 12 * root.s
+            anchors.rightMargin: 12 * root.s
+            anchors.verticalCenter: parent.verticalCenter
+            text: model.name
+            elide: Text.ElideRight
+            font.family: root.font
+            font.pixelSize: 14 * root.s
+            color: root.menuFor !== "power" && index === (root.menuFor === "user" ? root.userIndex : root.sessionIndex) ? root.accent : root.fg
+          }
+          MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
+            onPositionChanged: root.menuIndex = index
+            onClicked: root.pick(index)
+          }
+        }
+      }
+    }
+  }
+
+  Component.onCompleted: {
+    if (sessionModel.lastIndex < 0) sessionIndex = uwsmSession()
+    password.forceActiveFocus()
+  }
+}

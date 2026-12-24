@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Installs SDDM with the arch-hypr theme and makes it the login manager.
+# For Arch Linux. Takes effect on the next boot.
+set -euo pipefail
+
+here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+theme=/usr/share/sddm/themes/arch-hypr
+conf=/etc/sddm.conf.d/theme.conf
+logo=/usr/share/pixmaps/archlinux-logo.svg
+
+[ "$EUID" -eq 0 ] || exec sudo bash "$here/install.sh"
+
+echo ":: Installing packages"
+pacman -S --needed sddm qt6-svg ttf-jetbrains-mono-nerd
+
+echo ":: Installing the theme to $theme"
+install -d "$theme"
+install -m 644 "$here"/arch-hypr/* "$theme/"
+if [ -f "$logo" ]; then
+  install -m 644 "$logo" "$theme/logo.svg"
+else
+  echo "!! $logo not found: continuing without a logo"
+fi
+
+echo ":: Selecting it in $conf"
+install -Dm 644 "$here/sddm.conf.d/theme.conf" "$conf"
+others="$(grep -lsE '^[[:space:]]*Current[[:space:]]*=' /etc/sddm.conf /etc/sddm.conf.d/* | grep -vxF "$conf" || true)"
+[ -z "$others" ] || printf '!! These files also set a theme and may override it:\n%s\n' "$others"
+
+# Only enable/disable, never stop: stopping the running one would end your session
+current="$(basename "$(readlink /etc/systemd/system/display-manager.service || true)")"
+enabled="$(systemctl list-unit-files --state=enabled --no-legend \
+  {gdm,lightdm,lxdm,lxdm-plymouth,xdm,slim,greetd,ly,plasmalogin,cosmic-greeter,emptty,lemurs}.service 'ly@*.service' \
+  | awk '{print $1}' || true)"
+for dm in $(printf '%s\n' "$current" "$enabled" | sort -u); do
+  [ "$dm" != sddm.service ] || continue
+  echo ":: Disabling $dm"
+  systemctl disable "$dm"
+done
+
+echo ":: Enabling SDDM"
+systemctl enable --force sddm.service
+
+echo ":: Done. Reboot to use it."
