@@ -28,11 +28,21 @@ pkgs=(
   alacritty firefox nautilus btop neovim
 )
 
+# Laptops only: power modes, for the menu on the battery icon
+laptop=false
+if compgen -G "/sys/class/power_supply/BAT*" > /dev/null; then
+  laptop=true
+  pkgs+=(power-profiles-daemon python-gobject)
+fi
+
 echo ":: Installing packages"
 sudo pacman -S --needed "${pkgs[@]}"
 
 echo ":: Enabling NetworkManager and Bluetooth"
 sudo systemctl enable --now NetworkManager.service bluetooth.service
+if $laptop; then
+  sudo systemctl enable --now power-profiles-daemon.service
+fi
 
 # link <source> <target>: anything already at the target is kept as a backup
 link() {

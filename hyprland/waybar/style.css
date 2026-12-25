@@ -51,8 +51,7 @@
 #language,
 #bluetooth,
 #network,
-#pulseaudio,
-#battery { font-size: 20px; }
+#pulseaudio { font-size: 20px; }
 
 #custom-logo       { margin-right: 16px; }
 #tray              { margin-right: 16px; }

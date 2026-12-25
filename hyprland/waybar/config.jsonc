@@ -98,17 +98,19 @@
   },
 
   "battery": {
-    "format": "{capacity}% {icon}",
-    "format-discharging": "{icon}",
-    "format-charging": "{icon}",
-    "format-plugged": "\uf1e6",
+    // Click for the power mode menu
+    "on-click": "~/.local/bin/hypr-power-mode",
+    "format": "<span size='118%'>{icon}</span> {capacity}%",
+    "format-plugged": "<span size='118%'>\uf1e6</span> {capacity}%",
     "format-icons": {
       "charging": ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"],
       "default": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
     },
-    "format-full": "󰂅",
-    "tooltip-format-discharging": "{power:>1.0f}W↓ {capacity}%",
-    "tooltip-format-charging": "{power:>1.0f}W↑ {capacity}%",
+    "format-full": "<span size='118%'>󰂅</span> {capacity}%",
+    "format-time": "{H} h {M} min",
+    "tooltip-format": "{capacity}% · {timeTo}\nBattery health {health}%",
+    "tooltip-format-discharging": "{capacity}% · {timeTo}\nUsing {power:.0f} W\nBattery health {health}%",
+    "tooltip-format-charging": "{capacity}% · {timeTo}\nCharging at {power:.0f} W\nBattery health {health}%",
     "interval": 5,
     "states": { "warning": 20, "critical": 10 }
   },

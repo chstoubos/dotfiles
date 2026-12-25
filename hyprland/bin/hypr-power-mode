@@ -1,0 +1,30 @@
+#!/usr/bin/env bash
+# Menu to choose the power mode, opened by clicking the battery in the bar.
+# Needs power-profiles-daemon and python-gobject (for powerprofilesctl).
+if ! modes="$(powerprofilesctl list 2> /dev/null)"; then
+  notify-send "Power mode" "power-profiles-daemon isn't installed or running."
+  exit 1
+fi
+
+# Lists only the modes this machine supports; the current one gets a check mark
+rows=() ids=() current=0
+add() { # <mode> <label>
+  grep -qE "^[* ] $1:" <<< "$modes" || return
+  if grep -qE "^\* $1:" <<< "$modes"; then
+    current=${#ids[@]}
+    rows+=("$2  󰄬")
+  else
+    rows+=("$2")
+  fi
+  ids+=("$1")
+}
+add power-saver "󰌪  Power saver"
+add balanced    "󰾅  Balanced"
+add performance "󰓅  Performance"
+
+choice="$(printf '%s\n' "${rows[@]}" | fuzzel --dmenu --index --select-index="$current" \
+  --prompt="󰁹  " --lines="${#rows[@]}" --width=25)"
+[[ "$choice" =~ ^[0-9]+$ ]] || exit 0
+
+powerprofilesctl set "${ids[choice]}" ||
+  notify-send "Power mode" "Couldn't change the power mode."
