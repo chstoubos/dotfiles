@@ -21,7 +21,7 @@ On Arch Linux, as your normal user:
 
 It:
 
-1. installs the packages below with pacman
+1. updates the system and installs the packages below with pacman
 2. links `~/.config/nvim` to this folder (an existing one is kept as
    `nvim.bak-<date>`)
 3. installs the plugins, parsers and language servers

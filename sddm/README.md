@@ -22,7 +22,7 @@ reboot
 
 The script:
 
-1. installs `sddm`, `qt6-svg` (for the logo) and `ttf-jetbrains-mono-nerd`
+1. updates the system and installs `sddm`, `qt6-svg` (for the logo) and `ttf-jetbrains-mono-nerd`
    with pacman, if they're missing
 2. copies `arch-hypr/` to `/usr/share/sddm/themes/`, plus the Arch logo from
    `/usr/share/pixmaps/`
@@ -37,7 +37,7 @@ again after changing the theme.
 ## Fingerprint
 
 ```bash
-sudo pacman -S --needed fprintd
+sudo pacman -Syu --needed fprintd
 fprintd-enroll
 ./install.sh
 ```

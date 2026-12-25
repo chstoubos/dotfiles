@@ -10,8 +10,8 @@ logo=/usr/share/pixmaps/archlinux-logo.svg
 
 [ "$EUID" -eq 0 ] || exec sudo bash "$here/install.sh"
 
-echo ":: Installing packages"
-pacman -S --needed sddm qt6-svg ttf-jetbrains-mono-nerd
+echo ":: Updating the system and installing packages"
+pacman -Syu --needed sddm qt6-svg ttf-jetbrains-mono-nerd
 
 echo ":: Installing the theme to $theme"
 install -d "$theme"

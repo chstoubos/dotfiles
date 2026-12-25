@@ -35,8 +35,8 @@ if compgen -G "/sys/class/power_supply/BAT*" > /dev/null; then
   pkgs+=(power-profiles-daemon python-gobject)
 fi
 
-echo ":: Installing packages"
-sudo pacman -S --needed "${pkgs[@]}"
+echo ":: Updating the system and installing packages"
+sudo pacman -Syu --needed "${pkgs[@]}"
 
 echo ":: Enabling NetworkManager and Bluetooth"
 sudo systemctl enable --now NetworkManager.service bluetooth.service

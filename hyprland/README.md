@@ -24,7 +24,7 @@ in [`../sddm`](../sddm).
 
 Run it as your normal user. It:
 
-1. installs the packages with pacman
+1. updates the system and installs the packages with pacman
 2. enables NetworkManager and Bluetooth
 3. links the folders above and `../alacritty` into `~/.config`, and the scripts
    into `~/.local/bin`

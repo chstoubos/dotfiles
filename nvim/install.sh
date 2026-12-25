@@ -23,8 +23,8 @@ packages=(
   wl-clipboard                # system clipboard on Wayland
   ttf-jetbrains-mono-nerd     # icons
 )
-echo ":: Installing packages"
-sudo pacman -S --needed "${packages[@]}"
+echo ":: Updating the system and installing packages"
+sudo pacman -Syu --needed "${packages[@]}"
 
 echo ":: Linking the config"
 if [ "$(readlink -f "$target")" = "$here" ]; then

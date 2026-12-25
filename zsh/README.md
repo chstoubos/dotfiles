@@ -16,7 +16,7 @@ On Arch Linux, as your normal user:
 exec zsh
 ```
 
-It installs the packages, links `~/.zshrc` to this folder (an existing one is
+It updates the system, installs the packages, links `~/.zshrc` to this folder (an existing one is
 kept as `~/.zshrc.bak-<date>`) and makes zsh your login shell. It's safe to run
 again.
 

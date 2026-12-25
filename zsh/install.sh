@@ -11,8 +11,8 @@ if [ "$EUID" -eq 0 ]; then
   exit 1
 fi
 
-echo ":: Installing packages"
-sudo pacman -S --needed zsh zsh-autosuggestions zsh-syntax-highlighting \
+echo ":: Updating the system and installing packages"
+sudo pacman -Syu --needed zsh zsh-autosuggestions zsh-syntax-highlighting \
   zsh-completions fzf eza wl-clipboard
 
 echo ":: Linking the config"
