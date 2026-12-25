@@ -24,6 +24,37 @@ else
   echo "!! $logo not found: continuing without a logo"
 fi
 
+# Fingerprint login, if fprintd is installed and you have registered a finger.
+# An empty password starts the sensor; anything else is checked as a password.
+# Failed fingers don't count as wrong passwords, which would lock the account.
+pam=/etc/pam.d/sddm
+user="${SUDO_USER:-}"
+finger=false
+if [ -n "$user" ] && [ -e /usr/lib/security/pam_fprintd.so ] &&
+  LC_ALL=C timeout 15 fprintd-list "$user" 2>/dev/null | grep -q '^ - #'; then
+  finger=true
+fi
+new="$(mktemp)"
+trap 'rm -f "$new"' EXIT
+{
+  echo '#%PAM-1.0'
+  if [ "$finger" = true ]; then
+    echo '# Fingerprint (added by the arch-hypr theme installer)'
+    echo 'auth        [success=1 default=ignore]    pam_exec.so quiet expose_authtok /usr/bin/grep -qa .'
+    echo 'auth        [success=done default=die]    pam_fprintd.so max-tries=3 timeout=10'
+  fi
+  # The rest of the file, without earlier fingerprint lines
+  grep -vE '^#%PAM|^# Fingerprint \(added|^auth.*(pam_fprintd\.so|pam_exec\.so quiet expose_authtok /usr/bin/grep|pam_unix\.so try_first_pass likeauth nullok)' "$pam"
+} > "$new"
+if ! diff -qB "$pam" "$new" > /dev/null; then
+  echo ":: Updating $pam (the original is kept in $pam.bak)"
+  [ -e "$pam.bak" ] || cp "$pam" "$pam.bak"
+  install -m 644 "$new" "$pam"
+fi
+printf '[General]\nfingerprint=%s\n' "$finger" > "$theme/theme.conf.user"
+chmod 644 "$theme/theme.conf.user"
+echo ":: Fingerprint login: $([ "$finger" = true ] && echo on || echo "off (no registered finger found)")"
+
 echo ":: Selecting it in $conf"
 install -Dm 644 "$here/sddm.conf.d/theme.conf" "$conf"
 others="$(grep -lsE '^[[:space:]]*Current[[:space:]]*=' /etc/sddm.conf /etc/sddm.conf.d/* | grep -vxF "$conf" || true)"

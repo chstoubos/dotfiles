@@ -5,6 +5,10 @@
 // Click the user or session name for a menu (Up/Down, Enter and Esc work in it).
 // With a single user, the name is plain text. The gear at the bottom left has
 // Reboot and Power off.
+//
+// With a fingerprint sensor (install.sh detects it), Enter on an empty password
+// starts the sensor. SDDM can only do one check at a time, so a password entered
+// while the sensor is on is checked as soon as the sensor stops.
 
 import QtQuick 2.15
 
@@ -29,6 +33,18 @@ Rectangle {
   property int sessionIndex: sessionModel.lastIndex >= 0 ? sessionModel.lastIndex : 0
   property bool loginFailed: false
   property bool busy: false
+
+  // Line under the username. Empty shows the fingerprint hint, if there's a sensor.
+  readonly property bool hasFinger: String(config.fingerprint) === "true"
+  property string message: ""
+  property bool messageIsError: false
+  property bool fingerOn: false      // the current check is a fingerprint one
+  property bool queued: false        // a password is waiting for the sensor to stop
+  property bool noMatch: false       // this fingerprint check had a wrong finger
+  property bool timedOut: false      // ... or no finger at all
+  property string pamMessage: ""     // last text from SDDM
+  property string lockout: ""        // "(10 minutes left to unlock)"
+  property int fails: 0              // login failures since that text
 
   // Dropdown: which list it shows ("user", "session", "power" or "" when
   // closed) and the highlighted row (-1 = none)
@@ -80,7 +96,7 @@ Rectangle {
       else if (i === 1) sddm.powerOff()
     }
     else if (menuFor === "session") sessionIndex = i
-    else if (i !== userIndex) { userIndex = i; password.text = "" }
+    else if (i !== userIndex) { userIndex = i; password.text = ""; queued = false }
     closeMenu()
     password.forceActiveFocus()
   }
@@ -93,24 +109,86 @@ Rectangle {
     else if (key === Qt.Key_Escape) closeMenu()
   }
 
+  function say(text, isError) { message = text; messageIsError = isError }
+
   function doLogin() {
-    if (busy) return
+    if (busy) {
+      if (fingerOn && password.text !== "") {
+        queued = true
+        say("Checking your password when the sensor stops…", false)
+      }
+      return
+    }
     busy = true
+    queued = false
+    fingerOn = hasFinger && password.text === ""
+    noMatch = false
+    timedOut = false
+    pamMessage = ""
+    lockout = ""
+    fails = 0
+    loginFailed = false
+    say(" ", false)                 // hides the hint while checking
     sddm.login(currentUser, password.text, sessionIndex)
+  }
+
+  // SDDM reports a failure for every bad scan, and two in a row at the very end
+  function fingerFailed() {
+    if (fails < 2) {
+      if (/match/i.test(pamMessage)) noMatch = true
+      if (!queued) say(/match/i.test(pamMessage) ? "Fingerprint not recognized. Try again"
+                                                 : "Couldn't read your finger. Try again", true)
+      return
+    }
+    busy = false
+    fingerOn = false
+    if (queued) { queuedLogin.start(); return }
+    if (noMatch) say("Fingerprint not recognized. Type your password, or press Enter to try again", true)
+    else if (timedOut) say("No finger detected. Type your password, or press Enter to try again", true)
+    else say("Fingerprint isn't working. Type your password", true)
+    if (password.text === "") loginFailed = true
+  }
+
+  function passwordFailed() {
+    busy = false
+    password.text = ""              // clear first: editing the text resets the error
+    loginFailed = true
+    if (lockout !== "") say("Too many wrong passwords " + lockout, true)
+    else if (pamMessage === "" || /authentication failure/i.test(pamMessage))
+      say("Wrong password. Try again" + (hasFinger ? ", or press Enter to use your fingerprint" : ""), true)
+    else say(pamMessage, true)      // e.g. an expired account
+    password.forceActiveFocus()
+  }
+
+  // SDDM needs a moment to finish one check before it accepts the next
+  Timer {
+    id: queuedLogin
+    interval: 700
+    onTriggered: if (root.queued && password.text !== "") root.doLogin()
   }
 
   Connections {
     target: sddm
-    function onLoginFailed() {
-      root.busy = false
-      password.text = ""        // clear first: editing the text resets the error
-      root.loginFailed = true
-      password.forceActiveFocus()
+    function onInformationMessage(message) {
+      root.pamMessage = message
+      root.fails = 0
+      if (/left to unlock/i.test(message)) root.lockout = message
+      if (!root.fingerOn) return
+      if (/timed out/i.test(message)) root.timedOut = true
+      // "Place your finger…", also repeated after a bad scan: keep that error
+      if (/^(place|swipe) your/i.test(message) && !/again/i.test(message) && !root.messageIsError && !root.queued)
+        root.say("Touch the fingerprint sensor", false)
     }
-    function onLoginSucceeded() { root.loginFailed = false }
+    function onLoginFailed() {
+      root.fails++
+      if (root.fingerOn) root.fingerFailed()
+      else if (!queuedLogin.running) root.passwordFailed()
+    }
+    function onLoginSucceeded() { root.loginFailed = false; root.say(" ", false) }
   }
 
   Column {
+    id: form
     anchors.centerIn: parent
     spacing: 40 * root.s
 
@@ -177,7 +255,10 @@ Rectangle {
             selectedTextColor: "transparent"
             cursorDelegate: Item {}
             focus: true
-            onTextChanged: root.loginFailed = false
+            onTextChanged: {
+              root.loginFailed = false
+              if (!root.busy && text !== "") root.say("", false)
+            }
 
             Keys.onPressed: function(event) {
               if (root.menuOpen) { root.menuKey(event.key); event.accepted = true }
@@ -211,6 +292,18 @@ Rectangle {
         }
       }
     }
+  }
+
+  // Fingerprint hint, and what went wrong. Outside the column, so nothing moves.
+  Text {
+    anchors.top: form.bottom
+    anchors.topMargin: 20 * root.s
+    anchors.horizontalCenter: parent.horizontalCenter
+    textFormat: Text.PlainText
+    text: root.message !== "" ? root.message : root.hasFinger ? "Type your password, or press Enter to use your fingerprint" : ""
+    font.family: root.font
+    font.pixelSize: 14 * root.s
+    color: root.messageIsError ? root.red : root.dim
   }
 
   // Power menu (gear icon, Nerd Font glyph)

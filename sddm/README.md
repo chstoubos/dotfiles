@@ -4,6 +4,8 @@
 logo, based on Omarchy's theme.
 
 - **Enter** logs in; the box and lock icon turn red after a wrong password
+- A line under the username says what went wrong, and how to use the fingerprint
+  sensor if there is one
 - Click the session name to choose another session
 - Click the username to choose another user (plain text if there's only one)
 - The gear at the bottom left has **Reboot** and **Power off**, with no confirmation
@@ -26,10 +28,27 @@ The script:
    `/usr/share/pixmaps/`
 3. copies `sddm.conf.d/theme.conf` to `/etc/sddm.conf.d/`, replacing any file
    with that name
-4. disables other login managers (LightDM, GDM, greetd, ...) and enables SDDM
+4. turns on fingerprint login if you have registered a finger (see below)
+5. disables other login managers (LightDM, GDM, greetd, ...) and enables SDDM
 
 Nothing is stopped or started, so your current session keeps running. Run it
 again after changing the theme.
+
+## Fingerprint
+
+```bash
+sudo pacman -S --needed fprintd
+fprintd-enroll
+./install.sh
+```
+
+Then press **Enter** with an empty password and touch the sensor. It stops after
+3 wrong fingers or 10 seconds; a password typed meanwhile is checked right after.
+Failed fingers don't count as wrong passwords.
+
+The script adds two lines to `/etc/pam.d/sddm` (the original is kept as
+`sddm.bak`). To turn it off, run `fprintd-delete "$USER"` and `./install.sh` again.
+GNOME Keyring stays locked after a fingerprint login, as it needs the password.
 
 ## Preview
 
