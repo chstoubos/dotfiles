@@ -94,6 +94,7 @@ return {
         'ssh_config',
         'terraform',
         'textproto',
+        'proto',
         'tsx',
         'typescript',
         'xml',
@@ -111,6 +112,10 @@ return {
 
           -- check if parser exists and load it
           if not vim.treesitter.language.add(language) then
+            return
+          end
+          -- no highlight rules (e.g. a leftover parser): keep Neovim's own syntax
+          if not vim.treesitter.query.get(language, 'highlights') then
             return
           end
           -- enables syntax highlighting and other treesitter features
