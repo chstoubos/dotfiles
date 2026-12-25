@@ -22,8 +22,14 @@ add power-saver "󰌪  Power saver"
 add balanced    "󰾅  Balanced"
 add performance "󰓅  Performance"
 
+# The menu opens just below the battery icon. Move the pointer down into it, or
+# the battery's tooltip would cover it.
+IFS=', ' read -r x y <<< "$(hyprctl cursorpos)"
+hyprctl dispatch "hl.dsp.cursor.move({ x = $x, y = $((y + 60)) })" > /dev/null
+
 choice="$(printf '%s\n' "${rows[@]}" | fuzzel --dmenu --index --select-index="$current" \
-  --prompt="󰁹  " --lines="${#rows[@]}" --width=25)"
+  --prompt="󰁹  " --lines="${#rows[@]}" --width=25 \
+  --anchor=top-right --x-margin=8 --y-margin=8)"
 [[ "$choice" =~ ^[0-9]+$ ]] || exit 0
 
 powerprofilesctl set "${ids[choice]}" ||
