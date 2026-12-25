@@ -5,16 +5,8 @@ M.servers = {
   'lua_ls',
   'clangd',
   'bashls',
-  'rust_analyzer',
-  'gopls',
-  'pylsp',
-  'prismals',
-  'tailwindcss',
-  'eslint',
-  'vtsls',
-  'jsonls',
-  'yamlls',
-  'dockerls',
+  'basedpyright', -- Python: types, completion, go to definition
+  'ruff', -- Python: linting and formatting
 }
 
 -- Non-LSP tools (formatters/linters)

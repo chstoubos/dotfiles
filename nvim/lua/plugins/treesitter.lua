@@ -121,8 +121,11 @@ return {
           -- vim.wo.foldexpr = 'v:lua.vim.treesitter.foldexpr()'
           -- vim.wo.foldmethod = 'expr'
 
-          -- enables treesitter based indentation
-          vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          -- enables treesitter based indentation. Languages without indent rules
+          -- (make, dockerfile, vim, ...) keep Neovim's own, or they'd lose it.
+          if vim.treesitter.query.get(language, 'indents') then
+            vim.bo[buf].indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
+          end
         end,
       })
     end,

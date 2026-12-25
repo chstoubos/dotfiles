@@ -36,6 +36,7 @@ return {
       rust = { 'rustfmt', lsp_format = 'fallback' },
       cpp = { 'clang-format' },
       c = { 'clang-format' },
+      python = { 'ruff_format' },
       javascript = { 'prettier' },
       javascriptreact = { 'prettier' },
       typescript = { 'prettier' },
