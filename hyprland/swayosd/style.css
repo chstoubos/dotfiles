@@ -5,6 +5,7 @@
 @define-color progress #7daea3;
 
 window {
+  padding: 12px 18px;
   border-radius: 0;
   opacity: 0.97;
   border: 2px solid @border-color;
@@ -13,12 +14,21 @@ window {
 
 label {
   font-family: 'JetBrainsMono Nerd Font';
-  font-size: 11pt;
+  font-size: 18pt;
   color: @label;
 }
 
-image { color: @image; }
+image {
+  color: @image;
+  /* swayosd fixes icons at 32px, so scale them */
+  -gtk-icon-transform: scale(1.4);
+  margin: 0 12px 0 6px;
+}
 
 progressbar { border-radius: 0; }
+
+progressbar, trough, progress { min-height: 12px; }
+
+trough { min-width: 300px; }
 
 progress { background-color: @progress; }
