@@ -2,10 +2,7 @@
 -- Programs
 ---------------------------------------------------------------------------
 local terminal    = "uwsm app -- alacritty"
-local browser     = "uwsm app -- firefox"
-local fileManager = "uwsm app -- nautilus --new-window"
 local launcher    = "pkill fuzzel || uwsm app -- fuzzel"
-local tui         = function(cmd) return "uwsm app -- alacritty --class TUI -e " .. cmd end
 
 ---------------------------------------------------------------------------
 -- Monitors (run `hyprctl monitors` to see names; add per-monitor lines)
@@ -169,12 +166,8 @@ local M = "SUPER"
 -- Apps
 hl.bind(M .. " + RETURN",        hl.dsp.exec_cmd(terminal))
 hl.bind(M .. " + SPACE",         hl.dsp.exec_cmd(launcher))
-hl.bind(M .. " + SHIFT + B",     hl.dsp.exec_cmd(browser))
-hl.bind(M .. " + SHIFT + F",     hl.dsp.exec_cmd(fileManager))
-hl.bind(M .. " + SHIFT + T",     hl.dsp.exec_cmd(tui("btop")))
-hl.bind(M .. " + SHIFT + N",     hl.dsp.exec_cmd(tui("nvim")))
 hl.bind(M .. " + ESCAPE",        hl.dsp.exec_cmd("~/.local/bin/hypr-power-menu"))
-hl.bind(M .. " + CTRL + L",      hl.dsp.exec_cmd("loginctl lock-session"))
+hl.bind(M .. " + L",             hl.dsp.exec_cmd("loginctl lock-session"))
 hl.bind(M .. " + CTRL + V",      hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu --prompt='󰅌  ' | cliphist decode | wl-copy"))
 hl.bind(M .. " + COMMA",         hl.dsp.exec_cmd("swaync-client --close-latest"))
 hl.bind(M .. " + SHIFT + COMMA", hl.dsp.exec_cmd("swaync-client --close-all"))
@@ -182,7 +175,6 @@ hl.bind(M .. " + N",             hl.dsp.exec_cmd("swaync-client -t -sw"))   -- n
 hl.bind(M .. " + CTRL + N",      hl.dsp.exec_cmd("swaync-client -d -sw"))   -- Do Not Disturb
 hl.bind("PRINT",                 hl.dsp.exec_cmd("~/.local/bin/hypr-screenshot region"))
 hl.bind("SHIFT + PRINT",         hl.dsp.exec_cmd("~/.local/bin/hypr-screenshot full"))
-hl.bind(M .. " + PRINT",         hl.dsp.exec_cmd("hyprpicker -a"))
 
 -- Windows
 hl.bind(M .. " + W",         hl.dsp.window.close())
@@ -215,12 +207,12 @@ for i = 1, 10 do
   hl.bind(M .. " + " .. key,         hl.dsp.focus({ workspace = i }))
   hl.bind(M .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
 end
-hl.bind(M .. " + TAB",          hl.dsp.focus({ workspace = "m+1" }))
+hl.bind(M .. " + TAB",          hl.dsp.focus({ workspace = "previous" }))  -- back and forth between the last two
 hl.bind(M .. " + SHIFT + TAB",  hl.dsp.focus({ workspace = "m-1" }))
 hl.bind(M .. " + mouse_down",   hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(M .. " + mouse_up",     hl.dsp.focus({ workspace = "e-1" }))
-hl.bind(M .. " + S",            hl.dsp.workspace.toggle_special("scratchpad"))
-hl.bind(M .. " + ALT + S",      hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }))
+-- hl.bind(M .. " + S",            hl.dsp.workspace.toggle_special("scratchpad"))
+-- hl.bind(M .. " + ALT + S",      hl.dsp.window.move({ workspace = "special:scratchpad", follow = false }))
 
 -- Media / hardware keys with SwayOSD popups
 local osd = { locked = true, repeating = true }

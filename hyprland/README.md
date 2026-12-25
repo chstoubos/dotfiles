@@ -44,7 +44,6 @@ do move it, run `install.sh` again.
 |---|---|
 | Super + Return / Space | Terminal / app launcher |
 | Super + Escape | Power menu |
-| Super + Shift + B / F / T / N | Firefox / Files / btop / Neovim |
 | Super + W | Close window |
 | Super + T | Toggle floating |
 | Super + F / Super + Alt + F | Fullscreen / maximize |
@@ -54,14 +53,13 @@ do move it, run `install.sh` again.
 | Super + - / = | Resize (add Shift for vertical) |
 | Super + left / right mouse drag | Move / resize window |
 | Super + 1-0 | Go to workspace 1-10 (add Shift to move the window there) |
-| Super + Tab | Next workspace (add Shift for previous) |
-| Super + S / Super + Alt + S | Scratchpad / send window to it |
+| Super + Tab | Switch between the last two workspaces |
+| Super + Shift + Tab | Workspace to the left |
 | Super + N / Super + Ctrl + N | Notification panel / Do Not Disturb |
 | Super + , | Dismiss newest notification (add Shift for all) |
 | Super + Ctrl + V | Clipboard history |
-| Super + Ctrl + L | Lock |
+| Super + L | Lock |
 | Print / Shift + Print | Screenshot a region / the full screen |
-| Super + Print | Color picker |
 | Alt + Shift | Switch between English and Greek |
 
 ## Changing things
