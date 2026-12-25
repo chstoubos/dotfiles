@@ -19,6 +19,12 @@ function M.setup()
   -- Sync clipboard between OS and Neovim.
   vim.o.clipboard = 'unnamedplus'
 
+  -- Only needed by plugins written in these languages, and there are none
+  vim.g.loaded_node_provider = 0
+  vim.g.loaded_perl_provider = 0
+  vim.g.loaded_python3_provider = 0
+  vim.g.loaded_ruby_provider = 0
+
   vim.o.breakindent = true
 
   -- Indentation defaults (guess-indent overrides these per-buffer when it can)

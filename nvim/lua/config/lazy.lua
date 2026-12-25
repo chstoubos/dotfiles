@@ -16,5 +16,6 @@ require('lazy').setup {
 
   -- Optional settings
   change_detection = { notify = false },
+  rocks = { enabled = false }, -- no plugin here needs luarocks
   -- checker = { enabled = true }, -- Checks for updates in plugins (annoying)
 }
