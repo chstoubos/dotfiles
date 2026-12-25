@@ -1,6 +1,6 @@
-/* Tokyo Night */
-@define-color foreground #a9b1d6;
-@define-color background #1a1b26;
+/* Gruvbox */
+@define-color foreground #d4be98;
+@define-color background #282828;
 
 * {
   background-color: @background;
@@ -56,8 +56,8 @@
 
 #custom-logo       { margin-right: 16px; }
 #tray              { margin-right: 16px; }
-#custom-capslock   { min-width: 20px; margin-right: 17px; color: #565f89; }
-#custom-capslock.on { color: #e0af68; }
+#custom-capslock   { min-width: 20px; margin-right: 17px; color: #928374; }
+#custom-capslock.on { color: #d8a657; }
 #language          { margin-right: 17px; }
 #bluetooth         { margin-right: 17px; }
 #network           { margin-right: 13px; }
@@ -68,8 +68,8 @@
   margin-left: 12px;
 }
 #custom-notification.dnd-notification,
-#custom-notification.dnd-none { color: #565f89; }
-#custom-notification.notification { color: #7aa2f7; }
+#custom-notification.dnd-none { color: #928374; }
+#custom-notification.notification { color: #7daea3; }
 
 #idle_inhibitor {
   min-width: 20px;
@@ -77,9 +77,9 @@
   padding-right: 5px;  /* keeps the wide eye icon from being cut off */
   font-size: 18px;
 }
-#idle_inhibitor.activated { color: #a55555; }
+#idle_inhibitor.activated { color: #ea6962; }
 
-#battery.warning  { color: #e0af68; }
-#battery.critical { color: #f7768e; }
+#battery.warning  { color: #d8a657; }
+#battery.critical { color: #ea6962; }
 
 tooltip { padding: 2px; }

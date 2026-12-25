@@ -44,10 +44,10 @@ columns = 140
 lines = 40
 
 [window.padding]
-x = 3
-y = 0
+x = 14
+y = 10
 
 [general]
-import = ["/home/chris/.config/alacritty/themes/gruvbox_dark.toml"]
+import = ["/home/chris/.config/alacritty/themes/gruvbox_material.toml"]
 
 [terminal]

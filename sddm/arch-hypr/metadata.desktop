@@ -1,6 +1,6 @@
 [SddmGreeterTheme]
 Name=arch-hypr
-Description=Minimal Tokyo Night login with user and session picker, based on Omarchy's SDDM theme
+Description=Minimal Gruvbox login with user and session picker, based on Omarchy's SDDM theme
 Author=arch-hypr-install
 Type=sddm-theme
 Version=1.0

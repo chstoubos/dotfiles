@@ -27,18 +27,14 @@ plugins=(
 
 source $ZSH/oh-my-zsh.sh
 
-if [ -d /opt/ros/ ]; then
-    source /opt/ros/humble/setup.zsh
-    eval "$(register-python-argcomplete3 ros2)"
-    eval "$(register-python-argcomplete3 colcon)"
-fi
-
 if [ -d "$HOME/.nvm" ]; then
     export NVM_DIR="$HOME/.nvm"
     [ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
     [ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"
 fi
 
-if command -v starship >/dev/null 2>&1; then
-    eval "$(starship init zsh)"
-fi
+# The terminal theme's grey is too dark for suggestions
+ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#928374'
+
+# Prompt: prompt.zsh, next to this file (follows the ~/.zshrc link)
+source "${${(%):-%x}:A:h}/prompt.zsh"

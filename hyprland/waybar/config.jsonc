@@ -33,7 +33,7 @@
     "tooltip-format": "<tt>{calendar}</tt>",
     "calendar": {
       "mode": "month",
-      "format": { "today": "<span color='#7aa2f7'><b>{}</b></span>" }
+      "format": { "today": "<span color='#7daea3'><b>{}</b></span>" }
     },
     "on-click": "swaync-client -t -sw"
   },

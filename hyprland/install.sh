@@ -50,7 +50,7 @@ link() {
 }
 
 echo ":: Linking the config"
-for dir in hypr waybar swaync fuzzel swayosd; do
+for dir in hypr waybar swaync fuzzel swayosd hyprpolkitagent; do
   link "$here/$dir" "$HOME/.config/$dir"
 done
 link "$(dirname "$here")/alacritty" "$HOME/.config/alacritty"

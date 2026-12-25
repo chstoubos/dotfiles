@@ -1,6 +1,6 @@
 # Hyprland
 
-Hyprland desktop for Arch Linux in the classic Omarchy look: Tokyo Night,
+Hyprland desktop for Arch Linux in the classic Omarchy look: Gruvbox,
 square corners, thin borders and a slim top bar.
 
 | Folder | What it is |
@@ -10,6 +10,7 @@ square corners, thin borders and a slim top bar.
 | `swaync/` | Notifications and the notification panel |
 | `fuzzel/` | App launcher |
 | `swayosd/` | Volume and brightness popups |
+| `hyprpolkitagent/` | Size of the password popup (its colors are in `hypr/hyprtoolkit.conf`) |
 | `bin/` | Power menu and screenshot scripts |
 
 The terminal config is in [`../alacritty`](../alacritty) and the login screen

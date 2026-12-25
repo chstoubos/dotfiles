@@ -1,4 +1,4 @@
-// arch-hypr SDDM theme: Tokyo Night, square, minimal.
+// arch-hypr SDDM theme: Gruvbox, square, minimal.
 // Based on Omarchy's SDDM theme (MIT, see LICENSE), with a user and session
 // picker added and the image assets replaced by plain shapes.
 //
@@ -12,14 +12,14 @@ Rectangle {
   id: root
   width: 1920
   height: 1080
-  color: "#1a1b26"
+  color: "#282828"
 
-  // Tokyo Night
-  readonly property color fg:     "#a9b1d6"
-  readonly property color bright: "#c0caf5"
-  readonly property color dim:    "#565f89"
-  readonly property color accent: "#7aa2f7"
-  readonly property color red:    "#f7768e"
+  // Gruvbox
+  readonly property color fg:     "#d4be98"
+  readonly property color bright: "#ebdbb2"
+  readonly property color dim:    "#928374"
+  readonly property color accent: "#7daea3"
+  readonly property color red:    "#ea6962"
   readonly property string font:  "JetBrainsMono Nerd Font"
 
   // Scale everything with the screen height (1.0 at 1080p)
@@ -276,7 +276,7 @@ Rectangle {
         Rectangle {
           width: menuRows.width
           height: 34 * root.s
-          color: index === root.menuIndex ? "#292e42" : "transparent"
+          color: index === root.menuIndex ? "#3c3836" : "transparent"
           Text {
             anchors.left: parent.left
             anchors.right: parent.right

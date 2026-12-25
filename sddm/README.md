@@ -1,6 +1,6 @@
 # SDDM
 
-`arch-hypr`: a minimal Tokyo Night login screen for SDDM (Qt 6) with the Arch
+`arch-hypr`: a minimal Gruvbox login screen for SDDM (Qt 6) with the Arch
 logo, based on Omarchy's theme.
 
 - **Enter** logs in; the box and lock icon turn red after a wrong password

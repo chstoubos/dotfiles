@@ -43,8 +43,8 @@ end)
 ---------------------------------------------------------------------------
 -- Look and feel (Omarchy: square corners, thin border, tight gaps)
 ---------------------------------------------------------------------------
-local active_border   = "rgb(7aa2f7)"     -- Tokyo Night accent
-local inactive_border = "rgba(595959aa)"
+local active_border   = "rgb(7daea3)"     -- Gruvbox accent
+local inactive_border = "rgba(504945aa)"
 
 hl.config({
   general = {
@@ -145,10 +145,10 @@ hl.window_rule({
   no_focus = true,
 })
 
--- Omarchy's subtle terminal transparency (active / inactive)
+-- Omarchy's subtle transparency for Files (active / inactive). Terminals are solid.
 hl.window_rule({
-  name  = "terminal-transparency",
-  match = { class = "^(Alacritty|TUI|TUI\\.float|org\\.gnome\\.Nautilus)$" },
+  name  = "files-transparency",
+  match = { class = "^(org\\.gnome\\.Nautilus)$" },
   opacity = "0.985 0.96",
 })
 
