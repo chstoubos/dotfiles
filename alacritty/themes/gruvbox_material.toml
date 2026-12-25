@@ -25,8 +25,9 @@ foreground = '#282828'
 background = '#d4be98'
 
 [colors.selection]
-text       = '#ebdbb2'
-background = '#d65d0e'
+# Same as in tmux; Omarchy uses #ebdbb2 on #d65d0e, which is harder to read
+text       = '#282828'
+background = '#7daea3'
 
 [colors.normal]
 black   = '#3c3836'
@@ -39,7 +40,8 @@ cyan    = '#89b482'
 white   = '#d4be98'
 
 [colors.bright]
-black   = '#3c3836'
+# Omarchy uses #3c3836, which is almost invisible on this background
+black   = '#928374'
 red     = '#ea6962'
 green   = '#a9b665'
 yellow  = '#d8a657'

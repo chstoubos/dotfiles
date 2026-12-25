@@ -8,10 +8,9 @@ local launcher    = "pkill fuzzel || uwsm app -- fuzzel"
 -- Monitors (run `hyprctl monitors` to see names; add per-monitor lines)
 ---------------------------------------------------------------------------
 -- Any monitor without its own rule
-hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })
--- 42.5" LG: reports itself as 27", so auto picks too large a scale
-hl.monitor({ output = "desc:LG Electronics LG HDR 4K 0x0005CCD7", mode = "preferred", position = "auto", scale = 1 })
--- Example for a HiDPI laptop panel:
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
+-- Define specific configurations that don't adapt well to auto scaling or anything else
+-- hl.monitor({ output = "desc:LG Electronics LG HDR 4K 0x0005CCD7", mode = "preferred", position = "auto", scale = 1 })
 -- hl.monitor({ output = "eDP-1", mode = "preferred", position = "auto", scale = 1.6 })
 
 ---------------------------------------------------------------------------
@@ -172,7 +171,6 @@ hl.bind(M .. " + CTRL + V",      hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu
 hl.bind(M .. " + COMMA",         hl.dsp.exec_cmd("swaync-client --close-latest"))
 hl.bind(M .. " + SHIFT + COMMA", hl.dsp.exec_cmd("swaync-client --close-all"))
 hl.bind(M .. " + N",             hl.dsp.exec_cmd("swaync-client -t -sw"))   -- notification panel
-hl.bind(M .. " + CTRL + N",      hl.dsp.exec_cmd("swaync-client -d -sw"))   -- Do Not Disturb
 hl.bind("PRINT",                 hl.dsp.exec_cmd("~/.local/bin/hypr-screenshot region"))
 hl.bind("SHIFT + PRINT",         hl.dsp.exec_cmd("~/.local/bin/hypr-screenshot full"))
 

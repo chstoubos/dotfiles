@@ -1,5 +1,6 @@
 [cursor]
 blink_interval = 500
+blink_timeout = 0 # never stop blinking
 thickness = 0.25
 
 [cursor.style]
@@ -35,19 +36,11 @@ program = "/bin/zsh"
 
 [window]
 dynamic_title = true
-# opacity = 0.75
 opacity = 1
-startup_mode = "Maximized"
-
-[window.dimensions]
-columns = 140
-lines = 40
 
 [window.padding]
 x = 14
 y = 10
 
 [general]
-import = ["/home/chris/.config/alacritty/themes/gruvbox_material.toml"]
-
-[terminal]
+import = ["~/.config/alacritty/themes/gruvbox_material.toml"]

@@ -55,7 +55,7 @@ do move it, run `install.sh` again.
 | Super + 1-0 | Go to workspace 1-10 (add Shift to move the window there) |
 | Super + Tab | Switch between the last two workspaces |
 | Super + Shift + Tab | Workspace to the left |
-| Super + N / Super + Ctrl + N | Notification panel / Do Not Disturb |
+| Super + N | Notification panel |
 | Super + , | Dismiss newest notification (add Shift for all) |
 | Super + Ctrl + V | Clipboard history |
 | Super + L | Lock |
