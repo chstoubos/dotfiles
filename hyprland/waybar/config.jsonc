@@ -129,7 +129,7 @@
     "on-click-right": "pamixer -t",
     "tooltip-format": "Playing at {volume}%",
     "scroll-step": 5,
-    "format-muted": "\ueee8",
+    "format-muted": "󰖁",
     "format-icons": { "headphone": "\uf025", "headset": "\uf025", "default": ["\uf026", "\uf027", "\uf028"] }
   },
 

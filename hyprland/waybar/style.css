@@ -79,6 +79,8 @@
 }
 #idle_inhibitor.activated { color: #ea6962; }
 
+#pulseaudio.muted { color: #ea6962; }
+
 #battery.warning  { color: #d8a657; }
 #battery.critical { color: #ea6962; }
 
