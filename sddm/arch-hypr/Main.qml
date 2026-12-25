@@ -217,8 +217,8 @@ Rectangle {
   Text {
     id: gear
     anchors.left: parent.left
-    anchors.bottom: parent.bottom
-    anchors.margins: 24 * root.s
+    anchors.leftMargin: 24 * root.s
+    anchors.verticalCenter: clock.verticalCenter
     text: "\uf013"
     font.family: root.font
     font.pixelSize: 22 * root.s
@@ -242,7 +242,7 @@ Rectangle {
     font.family: root.font
     font.pixelSize: 13 * root.s
     color: root.dim
-    function tick() { text = Qt.formatDateTime(new Date(), "dddd HH:mm") }
+    function tick() { text = Qt.formatDateTime(new Date(), "dddd, d MMMM yyyy · HH:mm") }
     Component.onCompleted: tick()
     Timer { interval: 10000; running: true; repeat: true; onTriggered: clock.tick() }
   }

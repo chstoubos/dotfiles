@@ -17,8 +17,8 @@ echo ":: Installing the theme to $theme"
 install -d "$theme"
 install -m 644 "$here"/arch-hypr/* "$theme/"
 if [ -f "$logo" ]; then
-  # Arch blue -> the theme's accent
-  sed 's/#1793d1/#7daea3/g' "$logo" > "$theme/logo.svg"
+  # Arch blue -> the theme's accent, and without the two shapes of the "TM"
+  sed -e 's/#1793d1/#7daea3/g' -e '/<path d="m235\.17 /d' -e '/<path d="m239\.14 /d' "$logo" > "$theme/logo.svg"
   chmod 644 "$theme/logo.svg"
 else
   echo "!! $logo not found: continuing without a logo"

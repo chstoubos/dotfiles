@@ -74,7 +74,7 @@ do move it, run `install.sh` again.
   an `hl.monitor` line using its description from `hyprctl monitors`.
 - **Keyboard layouts:** `kb_layout` and `kb_options` in `hyprland.lua`. The
   flags in the bar are `format-en` and `format-gr` in `waybar/config.jsonc`.
-- **Wallpaper**, also used by the lock screen:
+- **Wallpaper**:
   `ln -sfn /path/to/image.jpg ~/.config/hypr/wallpaper`, then log in again.
 - **One machine only:** put settings in `hypr/local.lua`. It's loaded last and
   its errors aren't shown.
