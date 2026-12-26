@@ -2,10 +2,10 @@
 Type=Application
 Name=tmux
 GenericName=Terminal
-Comment=Alacritty in the tmux session "main", started if needed
+Comment=Alacritty in its own tmux session
 Keywords=alacritty;
 TryExec=tmux
-Exec=alacritty -e tmux new-session -A -s main
+Exec=alacritty -e sh -c "exec ~/.config/tmux/open.sh"
 Icon=tmux
 Terminal=false
 Categories=System;TerminalEmulator;

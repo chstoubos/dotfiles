@@ -1,7 +1,7 @@
 ---------------------------------------------------------------------------
 -- Programs
 ---------------------------------------------------------------------------
-local terminal    = "uwsm app -- alacritty -e tmux new-session -A -s main"
+local terminal    = "uwsm app -- alacritty -e ~/.config/tmux/open.sh"
 local launcher    = "pkill fuzzel || uwsm app -- fuzzel"
 
 ---------------------------------------------------------------------------

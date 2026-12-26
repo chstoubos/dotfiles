@@ -292,6 +292,10 @@ install_extensions() {
     item installed "$uuid"
   done <<< "$extensions"
 
+  # Our own: the Ubuntu logo that opens the apps
+  link "$here/logo-button" "$data/gnome-shell/extensions/ubuntu-logo@dotfiles"
+  ours+=(ubuntu-logo@dotfiles)
+
   add_to_list org.gnome.shell enabled-extensions "${ours[@]}"
   add_to_list org.gnome.shell disabled-extensions "${replaced[@]}"
   set_key org.gnome.shell disable-user-extensions false
@@ -434,7 +438,7 @@ PY
   set_key $shell focus-active-notification '[]'
 
   # Super + Return: terminal in tmux. Super + Escape: power off or restart.
-  custom_key terminal 'Terminal in tmux' '<Super>Return' 'alacritty -e tmux new-session -A -s main'
+  custom_key terminal 'Terminal in tmux' '<Super>Return' "alacritty -e $HOME/.config/tmux/open.sh"
   custom_key power 'Power off' '<Super>Escape' 'gnome-session-quit --power-off'
   set_key $mutter.wayland.keybindings restore-shortcuts '[]' # was Super + Escape
 

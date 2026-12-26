@@ -1,0 +1,6 @@
+{
+  "uuid": "ubuntu-logo@dotfiles",
+  "name": "Ubuntu logo",
+  "description": "Ubuntu logo at the left of the bar. Click: apps. Right-click: power off or restart.",
+  "shell-version": ["46"]
+}
