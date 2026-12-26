@@ -16,10 +16,12 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 ---------------------------------------------------------------------------
 -- Environment
 ---------------------------------------------------------------------------
-hl.env("XCURSOR_SIZE", "24")
-hl.env("HYPRCURSOR_SIZE", "24")
+hl.env("XCURSOR_THEME", "capitaine-cursors")
+hl.env("XCURSOR_SIZE", "32")
+hl.env("HYPRCURSOR_SIZE", "32")
 hl.env("GDK_BACKEND", "wayland,x11,*")
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")  -- qt6ct answers to this name too
 hl.env("MOZ_ENABLE_WAYLAND", "1")
 hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
 
@@ -29,7 +31,7 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
 hl.on("hyprland.start", function()
   hl.exec_cmd("uwsm app -- playerctld")  -- tracks the most recently used media player
   hl.exec_cmd("uwsm app -- waybar")
-  hl.exec_cmd("uwsm app -- swaync")
+  hl.exec_cmd("systemctl --user start swaync")  -- the bar can start this service too; two copies would clash
   hl.exec_cmd("uwsm app -- swayosd-server")
   hl.exec_cmd("uwsm app -- hypridle")
   hl.exec_cmd("systemctl --user start hyprpolkitagent")
@@ -85,7 +87,7 @@ hl.config({
     focus_on_activate = true,
   },
 
-  cursor = { hide_on_key_press = true },
+  cursor = { hide_on_key_press = false },
 
   xwayland = { force_zero_scaling = true },
 
@@ -156,6 +158,15 @@ hl.window_rule({
   float = true,
   center = true,
   size  = { 875, 600 },
+})
+
+-- Larger ones for the system monitors (btop needs at least 80x24 characters)
+hl.window_rule({
+  name  = "floating-monitors",
+  match = { class = "^(TUI\\.monitor)$" },
+  float = true,
+  center = true,
+  size  = { 1300, 850 },
 })
 
 ---------------------------------------------------------------------------

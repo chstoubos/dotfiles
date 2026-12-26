@@ -8,7 +8,7 @@
   "expand-left": true,  // lets the spacers around the media view stretch
   "modules-left": ["custom/logo", "hyprland/workspaces", "custom/spacer#left", "mpris", "custom/spacer#right"],
   "modules-center": ["clock", "custom/notification", "idle_inhibitor"],
-  "modules-right": ["tray", "custom/capslock", "hyprland/language", "bluetooth", "network", "pulseaudio", "battery"],
+  "modules-right": ["tray", "group/metrics", "custom/capslock", "hyprland/language", "bluetooth", "network", "pulseaudio", "battery"],
 
   "hyprland/workspaces": {
     "on-click": "activate",
@@ -34,17 +34,20 @@
   "custom/spacer#right": { "format": " ", "expand": true, "tooltip": false },
 
   // What's playing (Firefox, Spotify, ...). Hidden when there's no player.
-  // Click plays/pauses, right-click skips, middle-click goes back.
+  // Click plays/pauses. The other clicks change track by default, so they're
+  // set to "true", a command that does nothing.
   "mpris": {
+    "on-click-middle": "true",
+    "on-click-right": "true",
     "format": "{player_icon}  {status_icon}  {dynamic}",
     "format-stopped": "{player_icon}  {status_icon}",
     "player-icons": {
-      "default": "\uf001",
+      "default": "󰝚",
       "firefox": "<span color='#e78a4e'>\uf269</span>",
       "spotify": "<span color='#a9b665'>\uf1bc</span>"
     },
     // The button shows what a click does: pause while playing, otherwise play
-    "status-icons": { "playing": "\uf04c", "paused": "\uf04b", "stopped": "\uf04b" },
+    "status-icons": { "playing": "󰏤", "paused": "󰐊", "stopped": "󰐊" },
     "dynamic-order": ["artist", "title"],
     "dynamic-importance-order": ["title", "artist"],
     "title-len": 40,
@@ -88,9 +91,61 @@
 
   "idle_inhibitor": {
     "format": "{icon}",
-    "format-icons": { "activated": "󰅶", "deactivated": "\uf06e" },
+    "format-icons": { "activated": "󰅶", "deactivated": "󰈈" },
     "tooltip-format-activated": "Staying awake",
     "tooltip-format-deactivated": ""
+  },
+
+  // System metrics, grouped together (style.css draws the dividers)
+  "group/metrics": {
+    "orientation": "horizontal",
+    "modules": ["cpu", "temperature", "memory", "custom/gpu", "disk"]
+  },
+
+  // Numbers are padded so the bar doesn't shift around.
+  // Yellow and red limits are set in "states" / "*-threshold".
+  "disk": {
+    "path": "/",
+    "interval": 60,
+    "format": "<span color='#928374'>DISK</span> {percentage_used:>2}%",
+    "tooltip-format": "Disk: {used} of {total} used\n{free} free",
+    "states": { "warning": 85, "critical": 95 },
+    "on-click": "alacritty --class TUI.monitor -e btop"
+  },
+
+  "cpu": {
+    "interval": 3,
+    "format": "<span color='#928374'>CPU</span> {usage:>2}%",
+    "states": { "warning": 80, "critical": 95 },
+    "on-click": "alacritty --class TUI.monitor -e btop"
+  },
+
+  // CPU temperature: AMD, then Intel
+  "temperature": {
+    "interval": 3,
+    "hwmon-path-abs": ["/sys/devices/pci0000:00/0000:00:18.3/hwmon", "/sys/devices/platform/coretemp.0/hwmon"],
+    "input-filename": "temp1_input",
+    "format": "{temperatureC:>2}°",
+    "tooltip-format": "CPU {temperatureC}°C",
+    "warning-threshold": 85,
+    "critical-threshold": 95,
+    "on-click": "alacritty --class TUI.monitor -e btop"
+  },
+
+  "memory": {
+    "interval": 3,
+    "format": "<span color='#928374'>RAM</span> {used:4.1f}G",
+    "tooltip-format": "Memory {used:0.1f} / {total:0.0f} GB\nSwap {swapUsed:0.1f} / {swapTotal:0.0f} GB",
+    "states": { "warning": 80, "critical": 90 },
+    "on-click": "alacritty --class TUI.monitor -e btop"
+  },
+
+  "custom/gpu": {
+    "interval": 3,
+    "exec": "~/.config/waybar/gpu.sh",
+    "exec-if": "command -v nvidia-smi",
+    "return-type": "json",
+    "on-click": "alacritty --class TUI.monitor -e nvtop"
   },
 
   // Dimmed when Caps Lock is off, yellow when on
@@ -126,7 +181,7 @@
     // Click for the power mode menu
     "on-click": "~/.local/bin/hypr-power-mode",
     "format": "<span size='118%'>{icon}</span> {capacity}%",
-    "format-plugged": "<span size='118%'>\uf1e6</span> {capacity}%",
+    "format-plugged": "<span size='118%'>󰚥</span> {capacity}%",
     "format-icons": {
       "charging": ["󰢜", "󰂆", "󰂇", "󰂈", "󰢝", "󰂉", "󰢞", "󰂊", "󰂋", "󰂅"],
       "default": ["󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"]
@@ -141,7 +196,7 @@
   },
 
   "bluetooth": {
-    "format": "\uf294",
+    "format": "󰂯",
     "format-off": "󰂲",
     "format-disabled": "󰂲",
     "format-connected": "󰂱",
@@ -157,7 +212,7 @@
     "tooltip-format": "Playing at {volume}%",
     "scroll-step": 5,
     "format-muted": "󰖁",
-    "format-icons": { "headphone": "\uf025", "headset": "\uf025", "default": ["\uf026", "\uf027", "\uf028"] }
+    "format-icons": { "headphone": "󰋋", "headset": "󰋎", "default": ["󰖀", "󰕾"] }
   },
 
   "tray": { "icon-size": 21, "spacing": 17 }

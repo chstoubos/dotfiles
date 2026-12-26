@@ -19,13 +19,14 @@ pkgs=(
   waybar swaync libnotify fuzzel swaybg swayosd
   # fonts and icons
   ttf-jetbrains-mono-nerd noto-fonts noto-fonts-emoji adwaita-icon-theme
+  papirus-icon-theme adw-gtk-theme qt5ct qt6ct capitaine-cursors
   # audio, network, bluetooth, and the tools the bar icons open
   pipewire pipewire-pulse pipewire-alsa wireplumber pamixer playerctl wiremix
   networkmanager bluez bluez-utils bluetui brightnessctl
   # screenshots and clipboard
   grim slurp wl-clipboard cliphist
   # apps with a shortcut or menu entry
-  alacritty tmux firefox nautilus btop neovim
+  alacritty tmux firefox nautilus btop nvtop neovim
 )
 
 # Laptops only: power modes, for the menu on the battery icon
@@ -71,6 +72,33 @@ for entry in "$here"/applications/*.desktop; do
   link "$entry" "$HOME/.local/share/applications/$(basename "$entry")"
 done
 link "$here/applications/tmux.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/tmux.svg"
+
+for version in 3 4; do
+  link "$here/gtk/gtk.css" "$HOME/.config/gtk-$version.0/gtk.css"
+done
+
+for version in 5 6; do
+  link "$here/qt/gruvbox.conf" "$HOME/.config/qt${version}ct/colors/gruvbox.conf"
+  # qt5ct and qt6ct rewrite their settings file, so it's created here, not linked
+  conf="$HOME/.config/qt${version}ct/qt${version}ct.conf"
+  if [ ! -e "$conf" ]; then
+    cat > "$conf" <<EOF
+[Appearance]
+color_scheme_path=$HOME/.config/qt${version}ct/colors/gruvbox.conf
+custom_palette=true
+icon_theme=Papirus-Dark-Folders
+style=Fusion
+EOF
+    echo "   created $conf"
+  fi
+done
+
+echo ":: Setting the GTK, icon and cursor themes"
+gsettings set org.gnome.desktop.interface color-scheme prefer-dark
+gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark
+gsettings set org.gnome.desktop.interface cursor-theme capitaine-cursors
+gsettings set org.gnome.desktop.interface cursor-size 32
+"$here/bin/hypr-folder-color" yellow
 
 if [ ! -e "$HOME/.config/hypr/wallpaper" ]; then
   echo "!! No wallpaper set. To set one:"

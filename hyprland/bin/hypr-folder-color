@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Papirus-Dark icons with folders in another color. Builds a small icon theme in
+# ~/.local/share/icons that only replaces the folders, and switches to it.
+# Usage: hypr-folder-color [yellow|brown|orange|teal|grey|...]
+color="${1:-yellow}"
+name=Papirus-Dark-Folders
+src=/usr/share/icons/Papirus
+theme="${XDG_DATA_HOME:-$HOME/.local/share}/icons/$name"
+sizes=(22 24 32 48 64)
+
+if [ ! -e "$src/64x64/places/folder-$color.svg" ]; then
+  echo "Papirus has no '$color' folders (is papirus-icon-theme installed?)" >&2
+  exit 1
+fi
+
+mkdir -p "$theme"
+dirs=
+for s in "${sizes[@]}"; do
+  dirs+="${dirs:+,}${s}x$s/places"
+  out="$theme/${s}x$s/places"
+  mkdir -p "$out"
+  # Default folders are links to the blue ones: point them at the new color
+  for icon in "$src/${s}x$s"/places/*.svg; do
+    [ -L "$icon" ] || continue
+    target=$(readlink "$icon")
+    case "$target" in
+      folder-blue.svg|folder-blue-*|user-blue-*) ;;
+      *) continue ;;
+    esac
+    new="$src/${s}x$s/places/${target/-blue/-$color}"
+    [ -e "$new" ] && ln -sfn "$new" "$out/${icon##*/}"
+  done
+done
+
+{
+  printf '[Icon Theme]\nName=%s\nInherits=Papirus-Dark,breeze-dark,hicolor\nDirectories=%s\n' "$name" "$dirs"
+  for s in "${sizes[@]}"; do
+    max=$s; [ "$s" = 64 ] && max=512
+    printf '\n[%sx%s/places]\nContext=Places\nSize=%s\nMinSize=%s\nMaxSize=%s\nType=Scalable\n' \
+      "$s" "$s" "$s" "$s" "$max"
+  done
+} > "$theme/index.theme"
+
+gsettings set org.gnome.desktop.interface icon-theme "$name"

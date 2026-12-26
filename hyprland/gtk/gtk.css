@@ -1,0 +1,46 @@
+/* Gruvbox colors for GTK apps, matching the bar and the terminal.
+   Linked into ~/.config/gtk-4.0 (libadwaita apps) and ~/.config/gtk-3.0
+   (GTK 3 apps, through the adw-gtk3-dark theme). Restart an app to see changes. */
+
+@define-color accent_color #7daea3;
+@define-color accent_bg_color #7daea3;
+@define-color accent_fg_color #282828;
+
+@define-color destructive_color #ea6962;
+@define-color destructive_bg_color #ea6962;
+@define-color destructive_fg_color #282828;
+@define-color error_color #ea6962;
+@define-color error_bg_color #ea6962;
+@define-color error_fg_color #282828;
+@define-color warning_color #d8a657;
+@define-color warning_bg_color #d8a657;
+@define-color warning_fg_color #282828;
+@define-color success_color #a9b665;
+@define-color success_bg_color #a9b665;
+@define-color success_fg_color #282828;
+
+@define-color window_bg_color #282828;
+@define-color window_fg_color #d4be98;
+@define-color view_bg_color #282828;
+@define-color view_fg_color #d4be98;
+
+@define-color headerbar_bg_color #282828;
+@define-color headerbar_fg_color #d4be98;
+@define-color headerbar_border_color #d4be98;
+@define-color headerbar_backdrop_color #282828;
+
+@define-color sidebar_bg_color #1d2021;
+@define-color sidebar_fg_color #d4be98;
+@define-color sidebar_backdrop_color #1d2021;
+@define-color secondary_sidebar_bg_color #1d2021;
+@define-color secondary_sidebar_fg_color #d4be98;
+@define-color secondary_sidebar_backdrop_color #1d2021;
+
+@define-color card_bg_color #32302f;
+@define-color card_fg_color #d4be98;
+@define-color dialog_bg_color #32302f;
+@define-color dialog_fg_color #d4be98;
+@define-color popover_bg_color #32302f;
+@define-color popover_fg_color #d4be98;
+@define-color thumbnail_bg_color #32302f;
+@define-color thumbnail_fg_color #d4be98;

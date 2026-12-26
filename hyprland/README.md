@@ -6,12 +6,13 @@ square corners, thin borders and a slim top bar.
 | Folder | What it is |
 |---|---|
 | `hypr/` | Hyprland (`hyprland.lua`), lock screen, idle settings |
-| `waybar/` | Top bar, and the Caps Lock indicator script |
+| `waybar/` | Top bar, and the Caps Lock and GPU scripts |
 | `swaync/` | Notifications and the notification panel |
 | `fuzzel/` | App launcher |
+| `gtk/`, `qt/` | Gruvbox colors for GTK and Qt apps |
 | `swayosd/` | Volume and brightness popups |
 | `hyprpolkitagent/` | Size of the password popup (its colors are in `hypr/hyprtoolkit.conf`) |
-| `bin/` | Power menu, power mode and screenshot scripts |
+| `bin/` | Power menu, power mode, screenshot and folder color scripts |
 | `applications/` | Extra entries for the app launcher: tmux |
 
 The terminal config is in [`../alacritty`](../alacritty) and the login screen
