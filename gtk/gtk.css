@@ -1,6 +1,7 @@
 /* Gruvbox colors for GTK apps, matching the bar and the terminal.
    Linked into ~/.config/gtk-4.0 (libadwaita apps) and ~/.config/gtk-3.0
-   (GTK 3 apps, through the adw-gtk3-dark theme). Restart an app to see changes. */
+   (GTK 3 apps, through the adw-gtk3-dark theme on Arch; Ubuntu's own theme only
+   takes the tooltips and dialogs from here). Restart an app to see changes. */
 
 @define-color accent_color #7daea3;
 @define-color accent_bg_color #7daea3;

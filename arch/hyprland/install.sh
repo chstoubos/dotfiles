@@ -4,6 +4,7 @@
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+dots="$(cd "$here/../.." && pwd)"
 stamp="$(date +%Y%m%d-%H%M%S)"
 
 if [ "$EUID" -eq 0 ]; then
@@ -64,8 +65,8 @@ echo ":: Linking the config"
 for dir in hypr waybar swaync fuzzel swayosd hyprpolkitagent; do
   link "$here/$dir" "$HOME/.config/$dir"
 done
-link "$(dirname "$here")/alacritty" "$HOME/.config/alacritty"
-for script in "$here"/bin/*; do
+link "$dots/alacritty" "$HOME/.config/alacritty"
+for script in "$here"/bin/* "$dots/gtk/hypr-folder-color"; do
   link "$script" "$HOME/.local/bin/$(basename "$script")"
 done
 for entry in "$here"/applications/*.desktop; do
@@ -74,7 +75,7 @@ done
 link "$here/applications/tmux.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/tmux.svg"
 
 for version in 3 4; do
-  link "$here/gtk/gtk.css" "$HOME/.config/gtk-$version.0/gtk.css"
+  link "$dots/gtk/gtk.css" "$HOME/.config/gtk-$version.0/gtk.css"
 done
 
 for version in 5 6; do
@@ -98,7 +99,7 @@ gsettings set org.gnome.desktop.interface color-scheme prefer-dark
 gsettings set org.gnome.desktop.interface gtk-theme adw-gtk3-dark
 gsettings set org.gnome.desktop.interface cursor-theme capitaine-cursors
 gsettings set org.gnome.desktop.interface cursor-size 32
-"$here/bin/hypr-folder-color" yellow
+"$dots/gtk/hypr-folder-color" yellow
 
 if [ ! -e "$HOME/.config/hypr/wallpaper" ]; then
   echo "!! No wallpaper set. To set one:"

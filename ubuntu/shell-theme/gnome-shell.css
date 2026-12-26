@@ -1,0 +1,55 @@
+/* Gruvbox for GNOME's bar, menus and notifications. Loaded on top of Ubuntu's
+   own style by the User Themes extension, so this only has what differs. */
+
+/* Bar: 65% solid, like the one on Hyprland */
+#panel {
+  background-color: rgba(40, 40, 40, 0.65);
+  font-family: 'JetBrainsMono Nerd Font', sans-serif;
+}
+#panel .panel-button { color: #d4be98; }
+#panel .panel-button:hover { color: #7daea3; }
+#panel .panel-button .clock { color: #d4be98; }
+
+/* Menus, the calendar and quick settings */
+.popup-menu-content,
+.candidate-popup-content {
+  background-color: #282828;
+  color: #d4be98;
+  border: 2px solid #d4be98;
+  border-radius: 12px;
+}
+.popup-menu-item:hover,
+.popup-menu-item:focus,
+.popup-menu-item:selected { background-color: #3c3836; color: #d4be98; }
+
+.quick-toggle:checked,
+.quick-menu-toggle:checked { background-color: #7daea3; color: #282828; }
+.quick-slider .slider,
+.slider { -barlevel-active-background-color: #7daea3; }
+
+.calendar .calendar-today,
+.calendar .calendar-day.calendar-today { background-color: #7daea3; color: #282828; }
+
+/* Notifications and the volume popup */
+.notification-banner {
+  background-color: #282828;
+  color: #d4be98;
+  border: 2px solid #7daea3;
+  border-radius: 12px;
+}
+.osd-window {
+  background-color: #282828;
+  color: #d4be98;
+  border: 2px solid #d4be98;
+  border-radius: 12px;
+}
+.osd-window .level { -barlevel-active-background-color: #7daea3; }
+
+/* App search */
+.search-entry {
+  background-color: #282828;
+  color: #d4be98;
+  border: 2px solid #d4be98;
+  border-radius: 12px;
+}
+.search-entry:focus { border-color: #7daea3; }

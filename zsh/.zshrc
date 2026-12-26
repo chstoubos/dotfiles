@@ -61,7 +61,16 @@ bindkey '^X^E' edit-command-line              # edit the command in $EDITOR
 bindkey ' ' magic-space                       # expand !! as you type
 
 # Ctrl+R history, Ctrl+T files, Alt+C folders
-(( $+commands[fzf] )) && source <(fzf --zsh)
+if (( $+commands[fzf] )); then
+  if _fzf=$(fzf --zsh 2>/dev/null); then
+    eval "$_fzf"
+  else   # before 0.48, as on Ubuntu 24.04
+    for file in /usr/share/doc/fzf/examples/{key-bindings,completion}.zsh; do
+      [[ -r $file ]] && source $file
+    done
+  fi
+  unset _fzf file
+fi
 
 # --- Aliases and small helpers -----------------------------------------------------
 alias ls='ls --color=auto'
@@ -136,5 +145,7 @@ source "${${(%):-%x}:A:h}/prompt.zsh"
 # --- Plugins (highlighting has to come last) ---------------------------------------------
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#928374'   # the terminal's own grey is too dark
 for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
-  [[ -r /usr/share/zsh/plugins/$plugin/$plugin.zsh ]] && source /usr/share/zsh/plugins/$plugin/$plugin.zsh
-done; unset plugin
+  for dir in /usr/share/zsh/plugins /usr/share; do   # Arch, then Ubuntu
+    [[ -r $dir/$plugin/$plugin.zsh ]] && { source $dir/$plugin/$plugin.zsh; break }
+  done
+done; unset plugin dir

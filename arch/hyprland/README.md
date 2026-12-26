@@ -9,14 +9,15 @@ round corners, thin borders and a slim top bar.
 | `waybar/` | Top bar, and the Caps Lock, GPU and notification scripts |
 | `swaync/` | Notifications and the notification panel |
 | `fuzzel/` | App launcher |
-| `gtk/`, `qt/` | Gruvbox colors for GTK and Qt apps |
+| `qt/` | Gruvbox colors for Qt apps |
 | `swayosd/` | Volume and brightness popups |
 | `hyprpolkitagent/` | Size of the password popup (its colors are in `hypr/hyprtoolkit.conf`) |
-| `bin/` | Power menu, power mode, screenshot and folder color scripts |
+| `bin/` | Power menu, power mode, and screenshot scripts |
 | `applications/` | Extra entries for the app launcher: tmux |
 
-The terminal config is in [`../alacritty`](../alacritty) and the login screen
-in [`../sddm`](../sddm).
+The terminal config is in [`../../alacritty`](../../alacritty), the login screen in
+[`../sddm`](../sddm), and the GTK colors and folder color script in
+[`../../gtk`](../../gtk), which Ubuntu uses too.
 
 ## Install
 
@@ -28,7 +29,7 @@ Run it as your normal user. It:
 
 1. updates the system and installs the packages with pacman
 2. enables NetworkManager and Bluetooth
-3. links the folders above and `../alacritty` into `~/.config`, the scripts
+3. links the folders above, `../../alacritty` and `../../gtk` into `~/.config`, the scripts
    into `~/.local/bin`, and the launcher entries into
    `~/.local/share/applications`
 
