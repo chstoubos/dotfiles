@@ -4,7 +4,7 @@
 # and lock screens, kernel and system libraries are left alone.
 #
 #   ./setup.sh install [--wallpaper FILE]   set it up (safe to run again)
-#   ./setup.sh uninstall                    put everything back
+#   ./setup.sh uninstall                    put everything back, but keep the packages
 #   ./setup.sh status                       show what it changed
 #
 # Add --dry-run to install or uninstall to only print what would happen.
@@ -48,7 +48,6 @@ font_url=https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBra
 extensions="
 forge@jmmaranan.com                                  04d19cb1cb5684b81eb9cc84be62e18cfcb14ea311c3c4e19930746b5cddfb4e 67175
 space-bar@luchrioh                                   6ade875e4423903e73d006139b28af9e98d85e64e7eb9272d98e640390ee60f1 65181
-Vitals@CoreCoding.com                                0c7df95d7ad2ab509d9bd892622e8df501f9f719cc079af28b29c936d1d8b97a 76696
 mediacontrols@cliffniff.github.com                   5ecb3ef0e19706b0f9f19aadee7a0b1fe34d8f1ef7bde5a185d32e7a24dd365c 68560
 blur-my-shell@aunetx                                 d59eddfe41c3e9c4ef770a93299066a2e92ee65d81415eae069ba5633a0caf0a 80569
 user-theme@gnome-shell-extensions.gcampax.github.com 3a81c880cada5b8e18d30f0ec65a16a44bf88cdca51038a0af5ed48e63cbfa98 61748
@@ -330,11 +329,6 @@ set_extensions() {
   set_key $a empty-workspace-text-color 'rgba(212,190,152,0.5)' "$f"
   set_key $a workspace-margin 2 "$f"
 
-  # CPU, temperature and memory in the bar; the rest is in the menu
-  f="$(schemas_of Vitals@CoreCoding.com)"
-  set_key $s.vitals hot-sensors "['_processor_usage_', '__temperature_avg__', '_memory_usage_']" "$f"
-  set_key $s.vitals update-time 3 "$f"
-
   # App icon, play/pause, then artist and title. A click plays or pauses.
   f="$(schemas_of mediacontrols@cliffniff.github.com)"
   local m=$s.mediacontrols key
@@ -545,20 +539,11 @@ do_uninstall() {
   if [ -s "$state/shell" ]; then
     old="$(head -n 1 "$state/shell")"
     say "Setting your login shell back to $old"
-    # Stop on failure: removing zsh while it's the login shell would lock you out
-    run sudo chsh -s "$old" "$(id -un)" || die "Couldn't change the login shell. Nothing was removed yet: run this again."
+    run sudo chsh -s "$old" "$(id -un)" || die "Couldn't change the login shell. Run this again."
   fi
 
-  if [ -s "$state/snap" ]; then
-    mapfile -t names < "$state/snap"
-    say "Removing the snaps this script added"
-    for name in "${names[@]}"; do run sudo snap remove "$name" || warn "Couldn't remove the snap $name"; done
-  fi
-  if [ -s "$state/apt" ]; then
-    mapfile -t names < "$state/apt"
-    say "Removing the packages this script added. Check the list before you agree"
-    run sudo apt-get remove "${names[@]}" || warn "Packages kept: ${names[*]}"
-  fi
+  mapfile -t names < <(cat "$state/apt" "$state/snap" 2>/dev/null)
+  [ ${#names[@]} -eq 0 ] || say "Left installed: ${names[*]}"
 
   if $dry; then say "Nothing was changed."; return; fi
   rm -rf -- "${state:?}"
