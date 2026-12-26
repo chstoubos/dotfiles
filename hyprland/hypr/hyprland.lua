@@ -151,6 +151,14 @@ hl.window_rule({
   opacity = "0.985 0.96",
 })
 
+-- Blur behind the see-through bar (its transparency is set in waybar/style.css)
+hl.layer_rule({
+  name  = "bar-blur",
+  match = { namespace = "^waybar$" },
+  blur  = true,
+  ignore_alpha = 0.3,  -- no blur outside the round corners
+})
+
 -- Floating TUI popups (wifi, bluetooth, audio)
 hl.window_rule({
   name  = "floating-tuis",
