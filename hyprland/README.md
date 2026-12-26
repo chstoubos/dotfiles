@@ -12,6 +12,7 @@ square corners, thin borders and a slim top bar.
 | `swayosd/` | Volume and brightness popups |
 | `hyprpolkitagent/` | Size of the password popup (its colors are in `hypr/hyprtoolkit.conf`) |
 | `bin/` | Power menu, power mode and screenshot scripts |
+| `applications/` | Extra entries for the app launcher: tmux |
 
 The terminal config is in [`../alacritty`](../alacritty) and the login screen
 in [`../sddm`](../sddm).
@@ -26,8 +27,9 @@ Run it as your normal user. It:
 
 1. updates the system and installs the packages with pacman
 2. enables NetworkManager and Bluetooth
-3. links the folders above and `../alacritty` into `~/.config`, and the scripts
-   into `~/.local/bin`
+3. links the folders above and `../alacritty` into `~/.config`, the scripts
+   into `~/.local/bin`, and the launcher entries into
+   `~/.local/share/applications`
 
 Existing configs are kept as `*.bak-<date>`. It's safe to run again.
 
@@ -42,7 +44,7 @@ do move it, run `install.sh` again.
 
 | Keys | Action |
 |---|---|
-| Super + Return / Space | Terminal / app launcher |
+| Super + Return / Space | Terminal in tmux / app launcher |
 | Super + Escape | Power menu |
 | Super + W | Close window |
 | Super + T | Toggle floating |

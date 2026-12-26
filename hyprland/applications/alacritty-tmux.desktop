@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=tmux
+GenericName=Terminal
+Comment=Alacritty in the tmux session "main", started if needed
+Keywords=alacritty;
+TryExec=tmux
+Exec=alacritty -e tmux new-session -A -s main
+Icon=tmux
+Terminal=false
+Categories=System;TerminalEmulator;

@@ -24,8 +24,8 @@ pkgs=(
   networkmanager bluez bluez-utils bluetui brightnessctl
   # screenshots and clipboard
   grim slurp wl-clipboard cliphist
-  # apps with a shortcut
-  alacritty firefox nautilus btop neovim
+  # apps with a shortcut or menu entry
+  alacritty tmux firefox nautilus btop neovim
 )
 
 # Laptops only: power modes, for the menu on the battery icon
@@ -67,6 +67,10 @@ link "$(dirname "$here")/alacritty" "$HOME/.config/alacritty"
 for script in "$here"/bin/*; do
   link "$script" "$HOME/.local/bin/$(basename "$script")"
 done
+for entry in "$here"/applications/*.desktop; do
+  link "$entry" "$HOME/.local/share/applications/$(basename "$entry")"
+done
+link "$here/applications/tmux.svg" "$HOME/.local/share/icons/hicolor/scalable/apps/tmux.svg"
 
 if [ ! -e "$HOME/.config/hypr/wallpaper" ]; then
   echo "!! No wallpaper set. To set one:"
