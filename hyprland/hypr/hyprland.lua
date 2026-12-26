@@ -144,7 +144,8 @@ hl.window_rule({
   no_focus = true,
 })
 
--- Omarchy's subtle transparency for Files (active / inactive). Terminals are solid.
+-- Omarchy's subtle transparency for Files (active / inactive).
+-- The terminal sets its own in alacritty/alacritty.toml, so its text stays solid.
 hl.window_rule({
   name  = "files-transparency",
   match = { class = "^(org\\.gnome\\.Nautilus)$" },

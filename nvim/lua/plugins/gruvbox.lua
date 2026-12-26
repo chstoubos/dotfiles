@@ -13,6 +13,9 @@ return {
     vim.g.gruvbox_material_foreground = 'material'
     vim.g.gruvbox_material_disable_italic_comment = 1
 
+    -- No background of its own: shows the terminal's, which is slightly see-through
+    vim.g.gruvbox_material_transparent_background = 1
+
     -- Color the diagnostics next to the code by severity instead of grey
     vim.g.gruvbox_material_diagnostic_virtual_text = 'colored'
 
