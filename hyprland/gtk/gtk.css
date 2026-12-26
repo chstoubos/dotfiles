@@ -54,3 +54,12 @@ tooltip.background {
   border-radius: 12px;
 }
 tooltip label { color: #d4be98; }
+
+/* Space around simple dialogs without a title bar, such as the keyring one.
+   Their buttons would otherwise touch the round corners. */
+window.dialog:not(.csd) .dialog-vbox,
+dialog:not(.csd) .dialog-vbox { padding: 14px 18px 14px 14px; }
+window.dialog:not(.csd) .dialog-action-area,
+dialog:not(.csd) .dialog-action-area { padding-top: 12px; }
+window.dialog:not(.csd) .dialog-action-area button,
+dialog:not(.csd) .dialog-action-area button { margin-left: 6px; }
