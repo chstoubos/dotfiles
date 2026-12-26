@@ -9,12 +9,13 @@ M.servers = {
   'ruff', -- Python: linting and formatting
 }
 
--- Non-LSP tools (formatters/linters)
+-- Non-LSP tools (formatters/linters/debuggers)
 M.tools = {
   'stylua',
   'shfmt',
   'shellcheck',
   'prettier',
+  'debugpy', -- Python debugger; C and C++ use gdb
 }
 
 function M.ensure_installed()

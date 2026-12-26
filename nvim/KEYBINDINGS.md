@@ -40,6 +40,33 @@ The "go to" keys jump straight to a single result, and list several.
 | `<leader>q` | List all problems |
 | `<leader>sd` | Search the problems |
 
+## Debugging
+
+For C, C++ and Python. See the [README](README.md#debugging) for how to start.
+
+| Key | Action |
+|---|---|
+| F9 | Add or remove a breakpoint |
+| `<leader>b` | Breakpoint with a condition, such as `i == 3` |
+| F5 | Start, or continue to the next breakpoint |
+| F4 | Run the same program again |
+| F6 | Stop |
+| F10 | Next line, without going into functions |
+| F11 | Go into the function |
+| F12 | Run until this function returns |
+| F8 | Run to the cursor |
+| `<leader>w` | Watch the variable under the cursor, or the selection |
+| F7 | Show or hide the debug window |
+
+In the debug window (Ctrl+J to get there):
+
+| Key | Action |
+|---|---|
+| `S` `W` `T` `B` `E` `R` | Variables, watches, call stack, breakpoints, exceptions, output |
+| Enter | Open or close a variable, or go to that place in the call stack |
+| `s` | Change a variable's value |
+| `g?` | All keys |
+
 ## Search
 
 | Key | Action |

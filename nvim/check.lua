@@ -80,7 +80,7 @@ end
 
 local function check_programs()
   -- program = package
-  local programs = { rg = 'ripgrep', fd = 'fd', git = 'git', ['clang-format'] = 'clang', ['tree-sitter'] = 'tree-sitter-cli' }
+  local programs = { rg = 'ripgrep', fd = 'fd', gdb = 'gdb', git = 'git', ['clang-format'] = 'clang', ['tree-sitter'] = 'tree-sitter-cli' }
   for program, package in vim.spairs(programs) do
     report(vim.fn.executable(program) == 1, program, 'install ' .. package)
   end
@@ -138,8 +138,9 @@ end
 local function check_health()
   -- Not used here: languages Mason could install tools for, and a note from blink
   local ignored = { '^cargo: ', '^luarocks: ', '^Composer: ', '^PHP: ', '^julia: ', '^Some providers may show up as "disabled"' }
+  require 'dap' -- loads on first use, and has no health check before that
   -- One at a time: each report is written in the background, with no signal at the end
-  for _, name in ipairs { 'lazy', 'mason', 'nvim-treesitter', 'telescope', 'blink.cmp', 'vim.provider' } do
+  for _, name in ipairs { 'lazy', 'mason', 'nvim-treesitter', 'telescope', 'blink.cmp', 'dap', 'vim.provider' } do
     vim.cmd('silent checkhealth ' .. name)
     local buf, last, still = vim.api.nvim_get_current_buf(), '', 0
     local finished = vim.wait(60000, function()

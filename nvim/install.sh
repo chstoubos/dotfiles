@@ -17,9 +17,10 @@ packages=(
   git curl unzip              # download plugins and tools
   base-devel tree-sitter-cli  # compile parsers and plugins
   npm                         # bash-language-server and prettier
-  python                      # basedpyright
+  python                      # basedpyright and debugpy
   clang                       # clang-format
   ripgrep fd                  # searching (Telescope)
+  gdb                         # debugging C and C++
   wl-clipboard                # system clipboard on Wayland
   ttf-jetbrains-mono-nerd     # icons
 )

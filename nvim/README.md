@@ -35,9 +35,10 @@ It needs internet and is safe to run again. The first time takes a few minutes.
 | `git` `curl` `unzip` | Downloading plugins and tools |
 | `base-devel` `tree-sitter-cli` | Compiling parsers |
 | `npm` | bash-language-server and prettier |
-| `python` | basedpyright |
+| `python` | basedpyright and debugpy |
 | `clang` | clang-format |
 | `ripgrep` `fd` | Searching |
+| `gdb` | Debugging C and C++ |
 | `wl-clipboard` | Copying to and from other apps on Wayland |
 | `ttf-jetbrains-mono-nerd` | Icons |
 
@@ -67,6 +68,25 @@ installed first.
 - Add or remove servers and tools in `lua/config/lsp_servers.lua`, then run
   `:MasonToolsClean` to uninstall the ones you removed
 - Add parsers in `lua/config/parsers.lua`
+
+## Debugging
+
+C and C++ use `gdb`, Python uses `debugpy`. The settings are in
+`lua/plugins/dap.lua` and the keys in [`KEYBINDINGS.md`](KEYBINDINGS.md#debugging).
+
+1. Build with debug information. With CMake:
+   ```bash
+   cmake -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
+   cmake --build build
+   ```
+2. Open Neovim in the project folder and a source file in it
+3. Put the cursor on a line and press F9 to set a breakpoint
+4. Press F5, choose "Run", and pick the program (skipped if there is only one)
+
+- A breakpoint shown as `○` can't be reached: there's no code on that line, the
+  program was built without debug information, or it's from another source file
+- C and C++ programs can't read typed input while debugging. Python ones can
+- Python uses the project's `.venv` or `venv` if there is one
 
 ## Updating
 
