@@ -134,15 +134,35 @@ set_key() {
 
 # add_to_list <schema> <key> <value>...: adds to a list setting, keeping what's in it
 add_to_list() {
-  local schema="$1" key="$2" current
+  local schema="$1" key="$2" current list
   shift 2
   current="$(gsettings get "$schema" "$key" 2>/dev/null || echo '@as []')"
-  set_key "$schema" "$key" "$(python3 - "$current" "$@" <<'PY'
+  list="$(/usr/bin/python3 - "$current" "$@" <<'PY'
 import ast, sys
 items = ast.literal_eval(sys.argv[1].removeprefix('@as '))
 print(items + [new for new in sys.argv[2:] if new not in items])
 PY
-)"
+)" || die "Couldn't read the current value of $schema $key"
+  set_key "$schema" "$key" "$list"
+}
+
+# gsettings reports success even when nothing gets saved, so try it first
+check_settings_work() {
+  local key=/org/dotfiles-ubuntu/test value="'$$'" saved
+  dconf write "$key" "$value" 2>/dev/null || true
+  saved="$(dconf read "$key" 2>/dev/null || true)"
+  dconf reset "$key" 2>/dev/null || true
+  [ "$saved" = "$value" ] ||
+    die "Settings can't be saved. Check who owns this folder, it should be you: $(ls -ld "$config/dconf" 2>&1)"
+}
+
+# Is every extension really switched on in the saved settings?
+check_extensions_saved() {
+  local uuid saved
+  saved="$(dconf read /org/gnome/shell/enabled-extensions)"
+  for uuid in "$@"; do
+    [[ $saved == *"'$uuid'"* ]] || die "GNOME's extension list wasn't saved. It is now: $saved"
+  done
 }
 
 preflight() {
@@ -299,6 +319,7 @@ install_extensions() {
   add_to_list org.gnome.shell enabled-extensions "${ours[@]}"
   add_to_list org.gnome.shell disabled-extensions "${replaced[@]}"
   set_key org.gnome.shell disable-user-extensions false
+  $dry || check_extensions_saved "${ours[@]}"
 }
 
 set_extensions() {
@@ -372,7 +393,7 @@ set_look() {
   set_key $i monospace-font-name 'JetBrainsMono Nerd Font 11'
   set_key $i clock-show-weekday true
   if [ -n "$wallpaper" ]; then
-    uri="$(python3 -c 'import pathlib, sys; print(pathlib.Path(sys.argv[1]).resolve().as_uri())' "$wallpaper")"
+    uri="$(/usr/bin/python3 -c 'import pathlib, sys; print(pathlib.Path(sys.argv[1]).resolve().as_uri())' "$wallpaper")"
     set_key org.gnome.desktop.background picture-uri "$uri"
     set_key org.gnome.desktop.background picture-uri-dark "$uri"
   fi
@@ -427,7 +448,7 @@ set_shortcuts() {
   set_key $wm switch-input-source "['XF86Keyboard']"        # frees Super + Space
   set_key $wm switch-input-source-backward "['<Shift>XF86Keyboard']"
   add_to_list org.gnome.desktop.input-sources xkb-options grp:alt_shift_toggle
-  set_key org.gnome.desktop.input-sources sources "$(python3 - "$(gsettings get org.gnome.desktop.input-sources sources)" <<'PY'
+  set_key org.gnome.desktop.input-sources sources "$(/usr/bin/python3 - "$(gsettings get org.gnome.desktop.input-sources sources)" <<'PY'
 import ast, sys
 sources = ast.literal_eval(sys.argv[1].removeprefix('@a(ss) ')) or [('xkb', 'us')]
 print(sources if ('xkb', 'gr') in sources else sources + [('xkb', 'gr')])
@@ -487,6 +508,7 @@ install_shell() {
 do_install() {
   [ -z "$wallpaper" ] || [ -f "$wallpaper" ] || die "No such wallpaper: $wallpaper"
   install_packages
+  $dry || check_settings_work
   install_tree_sitter
   install_font
   link_fd
@@ -508,6 +530,7 @@ do_uninstall() {
   local path value backup name old
   local -a names=()
 
+  $dry || check_settings_work
   say "Restoring the settings"
   while IFS=$'\t' read -r path value; do
     if [ -n "$value" ]; then run dconf write "$path" "$value"; else run dconf reset "$path"; fi
