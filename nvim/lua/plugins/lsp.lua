@@ -34,12 +34,19 @@ return {
     end,
   },
 
+  { -- Language server progress and notifications in the bottom right corner
+    'j-hui/fidget.nvim',
+    event = 'VeryLazy',
+    opts = {
+      notification = { override_vim_notify = true }, -- see past ones with :Fidget history
+    },
+  },
+
   {
     'neovim/nvim-lspconfig',
     event = { 'BufReadPre', 'BufNewFile' },
     dependencies = {
       'mason-org/mason-lspconfig.nvim',
-      { 'j-hui/fidget.nvim', opts = {} },
       'saghen/blink.cmp',
     },
     config = function()

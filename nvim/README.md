@@ -10,6 +10,7 @@ rest of the desktop.
 | `after/lsp/` | Settings for single language servers |
 | `install.sh` | Installs everything on Arch Linux |
 | `check.lua` | Checks that everything is installed and works |
+| [`KEYBINDINGS.md`](KEYBINDINGS.md) | All the keys |
 
 ## Install
 
@@ -73,6 +74,3 @@ installed first.
 |---|---|
 | `:Lazy update` | Plugins, and the parsers with them |
 | `:MasonToolsUpdate` | Language servers, formatters and linters |
-
-`<leader>` is Space. Press it and wait to see the keys, or `<leader>sk` to
-search all of them.

@@ -16,6 +16,71 @@ local function set_titled_qflist(title, items)
   vim.cmd 'botright copen'
 end
 
+-- Go to a definition or similar: `find` is e.g. vim.lsp.buf.definition. A single
+-- result is jumped to directly. Neovim 0.13 itself uses :cfirst for that, which
+-- prints "(1 of 1): ..." and adds a quickfix list on every jump. Several results
+-- are listed in the quickfix window as usual.
+local function jump_to(find, title)
+  local from_win = vim.api.nvim_get_current_win()
+  local from = vim.fn.getpos '.'
+  from[1] = vim.api.nvim_get_current_buf()
+  local tagname = vim.fn.expand '<cword>'
+
+  find {
+    on_list = function(list)
+      if #list.items > 1 then
+        set_titled_qflist(title, list.items)
+        return
+      end
+      local item = list.items[1]
+      local buf = item.bufnr or vim.fn.bufadd(item.filename)
+      vim.bo[buf].buflisted = true
+
+      -- For <C-t> and <C-o>
+      vim.fn.settagstack(from_win, { items = { { tagname = tagname, from = from } } }, 't')
+      vim.cmd "normal! m'"
+
+      -- Prefer a window that already shows the file, like 'switchbuf' (options.lua)
+      if vim.api.nvim_get_current_buf() ~= buf then
+        local win = vim.fn.bufwinid(buf)
+        if win ~= -1 then
+          vim.api.nvim_set_current_win(win)
+          vim.cmd "normal! m'"
+        else
+          vim.api.nvim_win_set_buf(0, buf)
+        end
+      end
+      vim.api.nvim_win_set_cursor(0, { item.lnum, item.col - 1 })
+      vim.cmd 'normal! zv' -- open folds
+    end,
+  }
+end
+
+-- Result of vim.lsp.buf.incoming_calls (grc): a "Callers" list that is replaced
+-- by the next search, showing the name of the function each call is in
+local function show_callers(err, calls)
+  if err then
+    vim.notify(err.message, vim.log.levels.WARN)
+    return
+  end
+  local items = {}
+  for _, call in ipairs(calls or {}) do
+    for _, range in ipairs(call.fromRanges) do
+      table.insert(items, {
+        filename = vim.uri_to_fname(call.from.uri),
+        lnum = range.start.line + 1,
+        col = range.start.character + 1,
+        text = call.from.name,
+      })
+    end
+  end
+  if #items == 0 then
+    vim.notify('No callers found', vim.log.levels.INFO)
+    return
+  end
+  set_titled_qflist('Callers', items)
+end
+
 -- Telescope picker for document symbols that also shows the LSP `detail` field.
 -- For clangd that is the signature (e.g. `void (const Foo &, double)`), so
 -- overloads can be told apart even when the declaration spans several lines.
@@ -122,6 +187,8 @@ function M.setup(servers)
     },
   }
 
+  vim.lsp.handlers['callHierarchy/incomingCalls'] = show_callers
+
   -- Created once so per-buffer autocmds from earlier attaches aren't wiped
   local hl_group = vim.api.nvim_create_augroup('chris-lsp-highlight', { clear = true })
   local detach_group = vim.api.nvim_create_augroup('chris-lsp-detach', { clear = true })
@@ -136,15 +203,30 @@ function M.setup(servers)
 
       -- Jump to the definition of the word under your cursor.
       --  This is where a variable was first declared, or where a function is defined, etc.
-      --  To jump back, press <C-t>. Since Nvim 0.13 every jump (even a single
-      --  result) goes through a new quickfix list, so 'switchbuf' (options.lua)
-      --  applies: if the target file is already open in another window, jump
-      --  there instead (then use <C-w>p to go back, <C-t> is per-window).
-      map('gd', vim.lsp.buf.definition, '[G]oto [D]efinition')
+      --  To jump back, press <C-t>. If the target file is already open in another
+      --  window, it jumps there instead (then use <C-w>p to go back, <C-t> is
+      --  per-window).
+      map('gd', function()
+        jump_to(vim.lsp.buf.definition, 'Definitions')
+      end, '[G]oto [D]efinition')
 
       -- WARN: This is not Goto Definition, this is Goto Declaration.
       --  For example, in C this would take you to the header.
-      map('gD', vim.lsp.buf.declaration, '[G]oto [D]eclaration')
+      map('gD', function()
+        jump_to(vim.lsp.buf.declaration, 'Declarations')
+      end, '[G]oto [D]eclaration')
+
+      -- Same key as Neovim's default
+      map('grt', function()
+        jump_to(vim.lsp.buf.type_definition, 'Type definitions')
+      end, 'Type definition')
+
+      map('gri', function()
+        jump_to(vim.lsp.buf.implementation, 'Implementations')
+      end, 'Implementation')
+
+      -- Only the calls to this function, while grr lists every mention
+      map('grc', vim.lsp.buf.incoming_calls, 'Callers')
 
       -- Document symbols in a picker instead of the default location list, so it
       -- doesn't stack with the quickfix list from grr
