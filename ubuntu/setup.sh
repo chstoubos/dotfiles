@@ -30,7 +30,7 @@ apt_packages=(
   git curl unzip xz-utils fontconfig wl-clipboard
   build-essential python3-venv clang-format ripgrep fd-find gdb   # Neovim's tools
   cargo-1.91 libclang-dev                                         # to build tree-sitter
-  papirus-icon-theme dconf-cli libglib2.0-bin
+  papirus-icon-theme yaru-theme-icon dconf-cli libglib2.0-bin
   gnome-shell-extension-manager                                   # to manage the extensions by hand
 )
 snaps=(nvim alacritty)   # Ubuntu's own versions are too old for these configs
@@ -130,6 +130,14 @@ set_key() {
   fi
   recorded settings "$path$key" || record settings "$path$key" "$(dconf read "$path$key")"
   gsettings "${dir[@]}" set "$schema" "$key" "$value" || warn "Couldn't set ${schema%%:*} $key to $value"
+}
+
+# put_back <path>: back to the value from before the first install
+put_back() {
+  local value
+  if $dry || ! recorded settings "$1"; then return; fi
+  value="$(awk -F '\t' -v path="$1" '$1 == path { print $2; exit }' "$state/settings")"
+  if [ -n "$value" ]; then dconf write "$1" "$value"; else dconf reset "$1"; fi
 }
 
 # add_to_list <schema> <key> <value>...: adds to a list setting, keeping what's in it
@@ -385,12 +393,14 @@ set_look() {
   set_key $i icon-theme Papirus-Dark
   if $dry; then
     item would "make yellow Papirus folders"
-  elif claim "$data/icons/Papirus-Dark-Folders"; then
-    "$dots/gtk/hypr-folder-color" yellow || warn "Couldn't color the folders"
+  elif claim "$data/icons/Gruvbox-Folders"; then
+    # Not named after Papirus: Ubuntu would find a snap called icon-theme-papirus,
+    # and offer to install it at every login without ever being satisfied
+    "$dots/gtk/hypr-folder-color" yellow Gruvbox-Folders || warn "Couldn't color the folders"
   fi
   set_key $i color-scheme prefer-dark
   set_key $i gtk-theme Yaru-prussiangreen-dark             # Ubuntu's own, in the closest accent
-  set_key $i monospace-font-name 'JetBrainsMono Nerd Font 11'
+  put_back /org/gnome/desktop/interface/monospace-font-name # an earlier version changed it
   set_key $i clock-show-weekday true
   if [ -n "$wallpaper" ]; then
     uri="$(/usr/bin/python3 -c 'import pathlib, sys; print(pathlib.Path(sys.argv[1]).resolve().as_uri())' "$wallpaper")"
@@ -467,7 +477,8 @@ PY
   f="$(schemas_of space-bar@luchrioh)"
   k=org.gnome.shell.extensions.space-bar.shortcuts
   set_key $k enable-activate-workspace-shortcuts false "$f"
-  set_key $k enable-move-to-workspace-shortcuts false "$f"
+  # Sets the same Super + Shift + 1-0 as above. If it's off, Space Bar may clear them.
+  set_key $k enable-move-to-workspace-shortcuts true "$f"
   set_key $k activate-previous-key "['<Super>Tab']" "$f"
   set_key $k activate-empty-key '[]' "$f"
   set_key $k open-menu '[]' "$f"
@@ -520,6 +531,11 @@ do_install() {
   install_shell
   install_neovim
   if $dry; then say "Nothing was changed."; return; fi
+  local key
+  for key in switch-to-workspace-2 move-to-workspace-2; do
+    [[ $(gsettings get org.gnome.desktop.wm.keybindings $key) == *'<Super>'*2* ]] ||
+      warn "The $key shortcut didn't stay set"
+  done
   say "Done. Log out and back in: the extensions only start then."
 }
 

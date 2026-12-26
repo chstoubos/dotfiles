@@ -1,6 +1,7 @@
 // Ubuntu logo at the left of the bar, like the Arch logo on Hyprland.
 // Click: GNOME's app launcher. Right-click: power off or restart.
 import Clutter from 'gi://Clutter';
+import Gio from 'gi://Gio';
 import GObject from 'gi://GObject';
 import St from 'gi://St';
 
@@ -18,12 +19,15 @@ function toggleApps() {
         Main.overview.showApps();
 }
 
+// Ubuntu's own logo icon, from its default icon theme (yaru-theme-icon)
+const LOGO = '/usr/share/icons/Yaru/scalable/places/start-here-symbolic.svg';
+
 const LogoButton = GObject.registerClass(
 class LogoButton extends PanelMenu.Button {
     _init() {
         super._init(0.0, 'Apps', true);
-        this.add_child(new St.Label({
-            text: '\uf31b', // Ubuntu logo in the Nerd Font
+        this.add_child(new St.Icon({
+            gicon: Gio.icon_new_for_string(LOGO),
             style_class: 'ubuntu-logo',
             y_align: Clutter.ActorAlign.CENTER,
         }));

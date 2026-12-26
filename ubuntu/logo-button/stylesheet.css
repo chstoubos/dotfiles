@@ -1,7 +1,5 @@
 /* The colors, including on hover, come from ../shell-theme */
 .ubuntu-logo {
-  font-family: 'JetBrainsMono Nerd Font';
-  font-size: 20px;
-  font-weight: normal;
-  padding: 0 4px;
+  icon-size: 20px;
+  padding: 0 2px;
 }

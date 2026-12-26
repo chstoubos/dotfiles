@@ -4,7 +4,6 @@
 /* Bar: 65% solid, like the one on Hyprland */
 #panel {
   background-color: rgba(40, 40, 40, 0.65);
-  font-family: 'JetBrainsMono Nerd Font', sans-serif;
 }
 #panel .panel-button { color: #d4be98; }
 #panel .panel-button:hover { color: #7daea3; }

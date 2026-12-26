@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # Papirus-Dark icons with folders in another color. Builds a small icon theme in
 # ~/.local/share/icons that only replaces the folders, and switches to it.
-# Usage: hypr-folder-color [yellow|brown|orange|teal|grey|...]
+# Usage: hypr-folder-color [yellow|brown|orange|teal|grey|...] [theme name]
 color="${1:-yellow}"
-name=Papirus-Dark-Folders
+name="${2:-Papirus-Dark-Folders}"
 src=/usr/share/icons/Papirus
 theme="${XDG_DATA_HOME:-$HOME/.local/share}/icons/$name"
 sizes=(22 24 32 48 64)
