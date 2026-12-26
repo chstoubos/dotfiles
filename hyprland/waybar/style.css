@@ -61,6 +61,7 @@
 #bluetooth         { margin-right: 17px; }
 #network           { margin-right: 13px; }
 #clock             { margin-left: 8.75px; }
+#mpris.paused      { color: #928374; }
 
 #custom-notification {
   min-width: 20px;

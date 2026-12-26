@@ -106,6 +106,24 @@
   border-radius: 0;
 }
 
+/* Media card: cover art and playback buttons */
+.widget-mpris .widget-mpris-player {
+  border: 1px solid #3c3836;
+  box-shadow: none;
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay {
+  background-color: rgba(40, 40, 40, 0.8);
+}
+
+.widget-mpris .widget-mpris-player .mpris-overlay .widget-mpris-album-art {
+  box-shadow: none;
+}
+
+.widget-mpris button {
+  border-radius: 0;
+}
+
 /* "No notifications" */
 .control-center .control-center-list-placeholder {
   font-size: 17px;

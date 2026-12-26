@@ -27,6 +27,7 @@ hl.env("ELECTRON_OZONE_PLATFORM_HINT", "wayland")
 -- Autostart
 ---------------------------------------------------------------------------
 hl.on("hyprland.start", function()
+  hl.exec_cmd("uwsm app -- playerctld")  -- tracks the most recently used media player
   hl.exec_cmd("uwsm app -- waybar")
   hl.exec_cmd("uwsm app -- swaync")
   hl.exec_cmd("uwsm app -- swayosd-server")

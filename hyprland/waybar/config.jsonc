@@ -5,7 +5,8 @@
   "position": "top",
   "spacing": 0,
   "height": 36,
-  "modules-left": ["custom/logo", "hyprland/workspaces"],
+  "expand-left": true,  // lets the spacers around the media view stretch
+  "modules-left": ["custom/logo", "hyprland/workspaces", "custom/spacer#left", "mpris", "custom/spacer#right"],
   "modules-center": ["clock", "custom/notification", "idle_inhibitor"],
   "modules-right": ["tray", "custom/capslock", "hyprland/language", "bluetooth", "network", "pulseaudio", "battery"],
 
@@ -26,6 +27,30 @@
     "on-click": "pkill fuzzel || fuzzel",
     "on-click-right": "~/.local/bin/hypr-power-menu",
     "tooltip-format": "Apps (Super + Space)\nRight-click: power menu"
+  },
+
+  // Equal gaps that center the media view between the workspaces and the clock
+  "custom/spacer#left": { "format": " ", "expand": true, "tooltip": false },
+  "custom/spacer#right": { "format": " ", "expand": true, "tooltip": false },
+
+  // What's playing (Firefox, Spotify, ...). Hidden when there's no player.
+  // Click plays/pauses, right-click skips, middle-click goes back.
+  "mpris": {
+    "format": "{player_icon}  {status_icon}  {dynamic}",
+    "format-stopped": "{player_icon}  {status_icon}",
+    "player-icons": {
+      "default": "\uf001",
+      "firefox": "<span color='#e78a4e'>\uf269</span>",
+      "spotify": "<span color='#a9b665'>\uf1bc</span>"
+    },
+    // The button shows what a click does: pause while playing, otherwise play
+    "status-icons": { "playing": "\uf04c", "paused": "\uf04b", "stopped": "\uf04b" },
+    "dynamic-order": ["artist", "title"],
+    "dynamic-importance-order": ["title", "artist"],
+    "title-len": 40,
+    "dynamic-len": 40,
+    "tooltip-format": "{title}\n{artist}\n{album}\n{position} / {length}",
+    "interval": 1
   },
 
   "clock": {
