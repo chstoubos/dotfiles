@@ -6,7 +6,7 @@ round corners, thin borders and a slim top bar.
 | Folder | What it is |
 |---|---|
 | `hypr/` | Hyprland (`hyprland.lua`), lock screen, idle settings |
-| `waybar/` | Top bar, and the Caps Lock and GPU scripts |
+| `waybar/` | Top bar, and the Caps Lock, GPU and notification scripts |
 | `swaync/` | Notifications and the notification panel |
 | `fuzzel/` | App launcher |
 | `gtk/`, `qt/` | Gruvbox colors for GTK and Qt apps |

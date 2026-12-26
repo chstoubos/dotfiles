@@ -24,17 +24,23 @@ window#waybar {
 #workspaces button {
   all: initial;
   padding: 0 6px;
-  margin: 0 1.5px;
+  /* Invisible border instead of a margin, so there are no dead spots between
+     the numbers: all of it can be clicked */
+  border: 0 solid transparent;
+  border-width: 0 1.5px;
+  background-clip: padding-box;
   min-width: 9px;
 }
 
 #workspaces button.empty { opacity: 0.5; }
+#workspaces button:hover { opacity: 1; }
+#workspaces button:hover * { color: #7daea3; }
 /* Current workspace: filled square with a dark number */
 #workspaces button.active {
   opacity: 1;
-  margin: 6px 1.5px;
+  border-width: 6px 1.5px;
   background-color: @foreground;
-  border-radius: 5px;
+  border-radius: 6.5px / 11px;  /* 5px once the invisible border is taken off */
 }
 #workspaces button.active * {
   background-color: transparent;
@@ -81,6 +87,7 @@ window#waybar {
 #disk        { border-left: 2px solid #665c54; }
 
 #custom-logo       { margin-right: 16px; }
+#logo:hover #custom-logo { color: #7daea3; }
 #tray              { margin-right: 16px; }
 #custom-capslock   { color: #928374; }
 #custom-capslock.on { color: #d8a657; }
@@ -108,4 +115,10 @@ window#waybar {
 #memory.critical,
 #custom-gpu.critical { color: #ea6962; }
 
-tooltip { padding: 2px; background-color: @background; }
+/* Tooltips: same border and corners as the launcher */
+tooltip {
+  padding: 4px 6px;
+  background-color: @background;
+  border: 2px solid @foreground;
+  border-radius: 12px;
+}

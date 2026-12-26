@@ -10,12 +10,13 @@
   "margin-left": 10,
   "margin-right": 10,
   "expand-left": true,  // lets the spacers around the media view stretch
-  "modules-left": ["custom/logo", "hyprland/workspaces", "custom/spacer#left", "mpris", "custom/spacer#right"],
+  "modules-left": ["group/logo", "hyprland/workspaces", "custom/spacer#left", "mpris", "custom/spacer#right"],
   "modules-center": ["clock", "custom/notification", "idle_inhibitor"],
   "modules-right": ["tray", "group/metrics", "custom/capslock", "hyprland/language", "bluetooth", "network", "pulseaudio", "battery"],
 
   "hyprland/workspaces": {
     "on-click": "activate",
+    "tooltip": false,
     "format": "{icon}",
     "format-icons": {
       "default": "\uea71",
@@ -26,6 +27,8 @@
                                "6": [], "7": [], "8": [], "9": [], "10": [] }
   },
 
+  // The group is only there for the hover color: custom modules don't get one
+  "group/logo": { "orientation": "inherit", "modules": ["custom/logo"] },
   "custom/logo": {
     "format": "\uf303",
     "on-click": "pkill fuzzel || fuzzel",
@@ -62,18 +65,13 @@
 
   "clock": {
     "format": "{:L%A %H:%M}",
-    "tooltip-format": "<tt>{calendar}</tt>",
-    "calendar": {
-      "mode": "month",
-      "format": { "today": "<span color='#7daea3'><b>{}</b></span>" }
-    },
+    "tooltip": false,  // the calendar is in the panel that a click opens
     "on-click": "swaync-client -t -sw"
   },
 
   // Bell: shows unread notifications and Do Not Disturb.
   // Click opens the notification panel, right-click toggles Do Not Disturb.
   "custom/notification": {
-    "tooltip": false,
     "format": "{icon}",
     "format-icons": {
       "notification": "󱅫",
@@ -87,7 +85,7 @@
     },
     "return-type": "json",
     "exec-if": "which swaync-client",
-    "exec": "swaync-client -swb",
+    "exec": "~/.config/waybar/notifications.sh",
     "on-click": "swaync-client -t -sw",
     "on-click-right": "swaync-client -d -sw",
     "escape": true

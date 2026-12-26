@@ -44,3 +44,13 @@
 @define-color popover_fg_color #d4be98;
 @define-color thumbnail_bg_color #32302f;
 @define-color thumbnail_fg_color #d4be98;
+
+/* Tooltips: same border and corners as the launcher */
+tooltip,
+tooltip.background {
+  background-color: #282828;
+  color: #d4be98;
+  border: 2px solid #d4be98;
+  border-radius: 12px;
+}
+tooltip label { color: #d4be98; }
