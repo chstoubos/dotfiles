@@ -6,7 +6,7 @@
 
 window {
   padding: 12px 18px;
-  border-radius: 0;
+  border-radius: 12px;
   opacity: 0.97;
   border: 2px solid @border-color;
   background-color: @background-color;
@@ -25,7 +25,7 @@ image {
   margin: 0 12px 0 6px;
 }
 
-progressbar { border-radius: 0; }
+progressbar, trough, progress { border-radius: 6px; }
 
 progressbar, trough, progress { min-height: 12px; }
 

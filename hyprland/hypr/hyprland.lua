@@ -40,7 +40,7 @@ hl.on("hyprland.start", function()
 end)
 
 ---------------------------------------------------------------------------
--- Look and feel (Omarchy: square corners, thin border, tight gaps)
+-- Look and feel (Omarchy, with round corners: thin border, tight gaps)
 ---------------------------------------------------------------------------
 local active_border   = "rgb(7daea3)"     -- Gruvbox accent
 local inactive_border = "rgba(504945aa)"
@@ -62,7 +62,7 @@ hl.config({
   },
 
   decoration = {
-    rounding = 0,
+    rounding = 12,
     shadow = { enabled = false },
     -- Light blur only shows behind the slightly transparent terminals.
     blur = { enabled = true, size = 2, passes = 2, special = true, brightness = 0.6, contrast = 0.75 },

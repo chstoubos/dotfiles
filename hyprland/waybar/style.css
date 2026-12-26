@@ -37,20 +37,30 @@
 }
 
 #battery,
-#pulseaudio,
 #custom-logo {
   min-width: 12px;
   margin: 0 7.5px;
 }
 
-/* Icon size (text uses the font-size at the top) */
-#custom-logo,
+#custom-logo { font-size: 20px; }
+
+/* Icons: same size, width and gaps (text uses the font-size at the top) */
 #custom-notification,
+#idle_inhibitor,
 #custom-capslock,
 #language,
 #bluetooth,
 #network,
-#pulseaudio { font-size: 20px; }
+#pulseaudio {
+  font-size: 22px;
+  min-width: 28px;
+  margin: 0 5px;
+}
+#language { font-size: 16px; }
+/* The drawings differ in width, so these make the visible gaps equal (21px) */
+#custom-capslock { margin-right: 8px; }
+#bluetooth       { margin-left: 2px; margin-right: 0; }
+#network         { margin-right: 9px; }
 
 /* System metrics, with a divider between items */
 #metrics     { margin: 8px 12px 8px 0; }
@@ -66,28 +76,15 @@
 
 #custom-logo       { margin-right: 16px; }
 #tray              { margin-right: 16px; }
-#custom-capslock   { min-width: 20px; margin-right: 17px; color: #928374; }
+#custom-capslock   { color: #928374; }
 #custom-capslock.on { color: #d8a657; }
-#language          { margin-right: 17px; }
-#bluetooth         { margin-right: 17px; }
-#network           { margin-right: 13px; }
-#clock             { margin-left: 8.75px; }
+#clock             { margin: 0 8px 0 8.75px; }
 #mpris.paused      { color: #928374; }
 
-#custom-notification {
-  min-width: 20px;
-  margin-left: 12px;
-}
 #custom-notification.dnd-notification,
 #custom-notification.dnd-none { color: #928374; }
 #custom-notification.notification { color: #7daea3; }
 
-#idle_inhibitor {
-  min-width: 20px;
-  margin-left: 10px;
-  padding-right: 5px;  /* keeps the wide eye icon from being cut off */
-  font-size: 21px;
-}
 #idle_inhibitor.activated { color: #ea6962; }
 
 #pulseaudio.muted { color: #ea6962; }

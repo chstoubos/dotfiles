@@ -1,7 +1,7 @@
 # Hyprland
 
 Hyprland desktop for Arch Linux in the classic Omarchy look: Gruvbox,
-square corners, thin borders and a slim top bar.
+round corners, thin borders and a slim top bar.
 
 | Folder | What it is |
 |---|---|
@@ -74,7 +74,7 @@ do move it, run `install.sh` again.
 - **Monitors:** unknown screens use automatic scaling. To set one yourself, add
   an `hl.monitor` line using its description from `hyprctl monitors`.
 - **Keyboard layouts:** `kb_layout` and `kb_options` in `hyprland.lua`. The
-  flags in the bar are `format-en` and `format-gr` in `waybar/config.jsonc`.
+  names in the bar are `format-en` and `format-gr` in `waybar/config.jsonc`.
 - **Wallpaper**:
   `ln -sfn /path/to/image.jpg ~/.config/hypr/wallpaper`, then log in again.
 - **One machine only:** put settings in `hypr/local.lua`. It's loaded last and

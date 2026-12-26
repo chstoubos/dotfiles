@@ -20,7 +20,7 @@ scale() {
     /^image \{/ { found = 1 }
     !found { next }
     /^    monitor =/ { print "    monitor = " name; next }
-    /^    (size|position|font_size|outline_thickness) =/ {
+    /^    (size|position|font_size|outline_thickness|rounding) =/ {
       n = split(substr($0, index($0, "=") + 1), v, ",")
       printf "    %s = ", $1
       for (i = 1; i <= n; i++) printf "%s%.0f", (i > 1 ? ", " : ""), v[i] * s

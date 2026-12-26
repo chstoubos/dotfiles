@@ -1,4 +1,4 @@
-// arch-hypr SDDM theme: Gruvbox, square, minimal.
+// arch-hypr SDDM theme: Gruvbox, round corners, minimal.
 // Based on Omarchy's SDDM theme (MIT, see LICENSE), with a user and session
 // picker added and the image assets replaced by plain shapes.
 //
@@ -227,6 +227,7 @@ Rectangle {
           width: 286 * root.s
           height: 48 * root.s
           color: "transparent"
+          radius: 12 * root.s
           border.width: 2 * root.s
           border.color: root.loginFailed ? root.red : (password.activeFocus ? root.fg : root.dim)
 
@@ -237,7 +238,7 @@ Rectangle {
             spacing: 5 * root.s
             Repeater {
               model: Math.min(password.text.length, 21)
-              Rectangle { width: 7 * root.s; height: 7 * root.s; color: root.fg }
+              Rectangle { width: 7 * root.s; height: 7 * root.s; radius: width / 2; color: root.fg }
             }
           }
 
@@ -354,6 +355,7 @@ Rectangle {
     width: menuRows.width + 2 * border.width
     height: menuList.count * 34 * root.s + 2 * border.width
     color: root.color
+    radius: 8 * root.s
     border.width: 2 * root.s
     border.color: root.accent
 
@@ -369,6 +371,7 @@ Rectangle {
         Rectangle {
           width: menuRows.width
           height: 34 * root.s
+          radius: menu.radius - menu.border.width   // follows the menu's corners
           color: index === root.menuIndex ? "#3c3836" : "transparent"
           Text {
             anchors.left: parent.left

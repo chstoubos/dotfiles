@@ -18,7 +18,7 @@
   --bg-selected: #7daea3;
 
   --border: 2px solid var(--noti-border-color);
-  --border-radius: 0;
+  --border-radius: 12px;
   --notification-shadow: none;
 
   --font-size-body: 17px;
@@ -34,15 +34,15 @@
   padding: 14px 16px;
 }
 
-/* Square close buttons */
+/* Slightly round close buttons */
 .close-button {
-  border-radius: 0;
+  border-radius: 8px;
 }
 
-/* Panel: square, thin light border like the launcher */
+/* Panel: round, thin light border like the launcher */
 .control-center {
   border: 2px solid #d4be98;
-  border-radius: 0;
+  border-radius: 12px;
 }
 
 /* Notifications inside the panel use a quieter border than popups */
@@ -58,7 +58,7 @@
 .widget-title > button,
 .widget-dnd switch,
 .widget-dnd switch slider {
-  border-radius: 0;
+  border-radius: 8px;
 }
 
 .widget-title > button {
@@ -103,7 +103,7 @@
 .widget-calendar .calendar-container calendar > grid > label:selected {
   background: #7daea3;
   color: #282828;
-  border-radius: 0;
+  border-radius: 8px;
 }
 
 /* Media card: cover art and playback buttons */
@@ -121,7 +121,7 @@
 }
 
 .widget-mpris button {
-  border-radius: 0;
+  border-radius: 8px;
 }
 
 /* "No notifications" */

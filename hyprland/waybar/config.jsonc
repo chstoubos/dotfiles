@@ -91,7 +91,7 @@
 
   "idle_inhibitor": {
     "format": "{icon}",
-    "format-icons": { "activated": "󰅶", "deactivated": "󰈈" },
+    "format-icons": { "activated": "󰛊", "deactivated": "󰛐" },
     "tooltip-format-activated": "Staying awake",
     "tooltip-format-deactivated": ""
   },
@@ -157,8 +157,8 @@
   // Keyboard layout. Alt + Shift or a click switches it.
   "hyprland/language": {
     "format": "{}",
-    "format-en": "🇺🇸",
-    "format-gr": "🇬🇷",
+    "format-en": "EN",
+    "format-gr": "GR",
     "tooltip-format": "{long}",
     "on-click": "hyprctl switchxkblayout all next"
   },
@@ -169,7 +169,7 @@
     "format-wifi": "{icon}",
     "format-ethernet": "󰀂",
     "format-disconnected": "󰤮",
-    "tooltip-format-wifi": "{essid} ({frequency} GHz)",
+    "tooltip-format-wifi": "{essid} ({frequency} GHz)\nSignal {signalStrength}%",
     "tooltip-format-ethernet": "Connected",
     "tooltip-format-disconnected": "Disconnected",
     "interval": 3,
@@ -211,8 +211,8 @@
     "on-click-right": "pamixer -t",
     "tooltip-format": "Playing at {volume}%",
     "scroll-step": 5,
-    "format-muted": "󰖁",
-    "format-icons": { "headphone": "󰋋", "headset": "󰋎", "default": ["󰖀", "󰕾"] }
+    "format-muted": "",
+    "format-icons": { "headphone": "󰋋", "headset": "󰋎", "default": "" }
   },
 
   "tray": { "icon-size": 21, "spacing": 17 }
