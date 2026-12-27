@@ -45,6 +45,11 @@ local function check_parsers()
       break
     end
   end
+  -- The highlight rules update with the plugin, but installed parsers don't, and
+  -- an old parser gives errors with new rules
+  pcall(function()
+    require('nvim-treesitter').update(wanted):wait(15 * 60 * 1000)
+  end)
   report(#missing == 0, #wanted .. ' parsers', 'missing ' .. table.concat(missing, ', '))
 end
 

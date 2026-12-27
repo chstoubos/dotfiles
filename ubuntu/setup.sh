@@ -52,8 +52,10 @@ mediacontrols@cliffniff.github.com                   5ecb3ef0e19706b0f9f19aadee7
 blur-my-shell@aunetx                                 d59eddfe41c3e9c4ef770a93299066a2e92ee65d81415eae069ba5633a0caf0a 80569
 user-theme@gnome-shell-extensions.gcampax.github.com 3a81c880cada5b8e18d30f0ec65a16a44bf88cdca51038a0af5ed48e63cbfa98 61748
 "
-# Ubuntu's own extensions that get in the way: the dock and the window snapping
-replaced=(ubuntu-dock@ubuntu.com tiling-assistant@ubuntu.com)
+# Ubuntu's own extensions that get in the way: the dock, the window snapping, and the
+# desktop icons. Those are a hidden window that follows you to every workspace, so
+# Space Bar shows the workspace you just left as if it had a window.
+replaced=(ubuntu-dock@ubuntu.com tiling-assistant@ubuntu.com ding@rastersoft.com)
 
 # --- Helpers ----------------------------------------------------------------------
 
@@ -428,6 +430,10 @@ set_shortcuts() {
   # Ten fixed workspaces: Super + 1-0, with Shift to move the window
   set_key $mutter dynamic-workspaces false
   set_key org.gnome.desktop.wm.preferences num-workspaces 10
+  # Otherwise windows on a second monitor belong to no workspace and can't be moved to one
+  set_key $mutter workspaces-only-on-primary false
+  # Ubuntu's dock has its own Super + number and Super + Shift + number
+  set_key org.gnome.shell.extensions.dash-to-dock hot-keys false
   for n in {1..10}; do
     key=$((n % 10))
     [ "$n" = 10 ] || set_key $shell switch-to-application-$n '[]'
@@ -435,8 +441,9 @@ set_shortcuts() {
     set_key $wm move-to-workspace-$n "['<Super><Shift>$key']"
   done
   set_key $wm switch-to-workspace-left "['<Super><Shift>Tab', '<Super>Page_Up', '<Control><Alt>Left']"
-  set_key $wm switch-applications "['<Alt>Tab']"            # frees Super + Tab
-  set_key $wm switch-applications-backward "['<Shift><Alt>Tab']"
+  # Frees Super + Tab. Ubuntu already uses Alt + Tab for switching windows.
+  set_key $wm switch-applications '[]'
+  set_key $wm switch-applications-backward '[]'
 
   # Windows
   set_key $wm close "['<Super>w', '<Alt>F4']"
@@ -501,6 +508,8 @@ PY
   set_key $k window-resize-bottom-increase "['<Super><Shift>equal']" "$f"
   set_key $k window-swap-last-active '[]' "$f"              # was Super + Return
   set_key $k prefs-tiling-toggle '[]' "$f"                  # was Super + W
+  set_key $k window-snap-one-third-left '[]' "$f"          # Ctrl + Alt + D shows the desktop
+  set_key $k window-snap-two-third-right '[]' "$f"         # Ctrl + Alt + T opens Ubuntu's terminal
 }
 
 login_shell() { getent passwd "$(id -un)" | cut -d: -f7; }
