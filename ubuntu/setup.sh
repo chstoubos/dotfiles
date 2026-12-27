@@ -118,6 +118,9 @@ fetch() {
 
 schemas_of() { echo "$data/gnome-shell/extensions/$1/schemas"; }
 
+# save_key <path>: remembers the current value, the first time only
+save_key() { recorded settings "$1" || record settings "$1" "$(dconf read "$1")"; }
+
 # set_key <schema[:path]> <key> <value> [schema folder]
 # Saves the current value first. Keys that this GNOME doesn't have are skipped.
 set_key() {
@@ -125,12 +128,16 @@ set_key() {
   local -a dir=()
   [ -z "$folder" ] || dir=(--schemadir "$folder")
   if $dry; then item would "set ${schema%%:*} $key to $value"; return; fi
-  if [[ $schema == *:* ]]; then path="${schema#*:}"; else path="/${schema//.//}/"; fi
+  case "$schema" in
+    *:*) path="${schema#*:}" ;;
+    org.freedesktop.ibus.*) path="/desktop/${schema#org.freedesktop.}"; path="${path//.//}/" ;;
+    *) path="/${schema//.//}/" ;;
+  esac
   if ! gsettings "${dir[@]}" range "$schema" "$key" > /dev/null 2>&1; then
     warn "Skipped, not in this GNOME: ${schema%%:*} $key"
     return
   fi
-  recorded settings "$path$key" || record settings "$path$key" "$(dconf read "$path$key")"
+  save_key "$path$key"
   gsettings "${dir[@]}" set "$schema" "$key" "$value" || warn "Couldn't set ${schema%%:*} $key to $value"
 }
 
@@ -391,14 +398,15 @@ set_extensions() {
 set_look() {
   say "Setting the look"
   local i=org.gnome.desktop.interface uri
-  # The current icon theme is saved here: the script below switches it
-  set_key $i icon-theme Papirus-Dark
+  # Not named after Papirus: Ubuntu would find a snap called icon-theme-papirus,
+  # and offer to install it at every login without ever being satisfied
   if $dry; then
     item would "make yellow Papirus folders"
   elif claim "$data/icons/Gruvbox-Folders"; then
-    # Not named after Papirus: Ubuntu would find a snap called icon-theme-papirus,
-    # and offer to install it at every login without ever being satisfied
+    save_key /org/gnome/desktop/interface/icon-theme        # the script below switches it
     "$dots/gtk/hypr-folder-color" yellow Gruvbox-Folders || warn "Couldn't color the folders"
+    [ "$(gsettings get $i icon-theme)" = "'Gruvbox-Folders'" ] ||
+      warn "The icon theme isn't Gruvbox-Folders. Is the gtk folder of the dotfiles up to date?"
   fi
   set_key $i color-scheme prefer-dark
   set_key $i gtk-theme Yaru-prussiangreen-dark             # Ubuntu's own, in the closest accent
@@ -444,6 +452,7 @@ set_shortcuts() {
   # Frees Super + Tab. Ubuntu already uses Alt + Tab for switching windows.
   set_key $wm switch-applications '[]'
   set_key $wm switch-applications-backward '[]'
+  set_key $wm switch-windows-backward '[]'                  # Alt + Shift switches the language
 
   # Windows
   set_key $wm close "['<Super>w', '<Alt>F4']"
@@ -462,15 +471,18 @@ set_shortcuts() {
   done
 
   # Apps, notifications, languages (Alt + Shift, like on Hyprland)
-  set_key $wm switch-input-source "['XF86Keyboard']"        # frees Super + Space
+  # This also frees Super + Space. It has to be GNOME's own shortcut: the keyboard
+  # option grp:alt_shift_toggle can switch without the bar noticing.
+  set_key $wm switch-input-source "['<Alt>Shift_L', '<Shift>Alt_L', 'XF86Keyboard']"
   set_key $wm switch-input-source-backward "['<Shift>XF86Keyboard']"
-  add_to_list org.gnome.desktop.input-sources xkb-options grp:alt_shift_toggle
+  put_back /org/gnome/desktop/input-sources/xkb-options     # an earlier version set that option
   set_key org.gnome.desktop.input-sources sources "$(/usr/bin/python3 - "$(gsettings get org.gnome.desktop.input-sources sources)" <<'PY'
 import ast, sys
 sources = ast.literal_eval(sys.argv[1].removeprefix('@a(ss) ')) or [('xkb', 'us')]
 print(sources if ('xkb', 'gr') in sources else sources + [('xkb', 'gr')])
 PY
 )"
+  set_key org.freedesktop.ibus.general.hotkey triggers '[]' # was Super + Space
   set_key $shell toggle-overview "['<Super>space']"
   set_key $shell toggle-message-tray "['<Super>n']"
   set_key $shell focus-active-notification '[]'
@@ -540,6 +552,8 @@ do_install() {
   install_shell
   install_neovim
   if $dry; then say "Nothing was changed."; return; fi
+  # Ubuntu's check for missing theme snaps only reads the theme when it starts
+  systemctl --user try-restart snap.snapd-desktop-integration.snapd-desktop-integration.service 2>/dev/null || true
   local key
   for key in switch-to-workspace-2 move-to-workspace-2; do
     [[ $(gsettings get org.gnome.desktop.wm.keybindings $key) == *'<Super>'*2* ]] ||
