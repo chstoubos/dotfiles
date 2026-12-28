@@ -21,7 +21,7 @@ bin="$HOME/.local/bin"
 state="$HOME/.local/state/dotfiles-ubuntu"
 
 dry=false
-wallpaper=
+wallpaper="$dots/wallpaper/cozy-fall-1920x1200.jpg"   # --wallpaper picks another
 
 # --- What gets installed --------------------------------------------------------
 
@@ -412,11 +412,10 @@ set_look() {
   set_key $i gtk-theme Yaru-prussiangreen-dark             # Ubuntu's own, in the closest accent
   put_back /org/gnome/desktop/interface/monospace-font-name # an earlier version changed it
   set_key $i clock-show-weekday true
-  if [ -n "$wallpaper" ]; then
-    uri="$(/usr/bin/python3 -c 'import pathlib, sys; print(pathlib.Path(sys.argv[1]).resolve().as_uri())' "$wallpaper")"
-    set_key org.gnome.desktop.background picture-uri "$uri"
-    set_key org.gnome.desktop.background picture-uri-dark "$uri"
-  fi
+  uri="$(/usr/bin/python3 -c 'import pathlib, sys; print(pathlib.Path(sys.argv[1]).resolve().as_uri())' "$wallpaper")"
+  set_key org.gnome.desktop.background picture-uri "$uri"
+  set_key org.gnome.desktop.background picture-uri-dark "$uri"
+  set_key org.gnome.desktop.background picture-options zoom
 }
 
 # custom_key <id> <name> <keys> <command>
@@ -538,7 +537,7 @@ install_shell() {
 }
 
 do_install() {
-  [ -z "$wallpaper" ] || [ -f "$wallpaper" ] || die "No such wallpaper: $wallpaper"
+  [ -f "$wallpaper" ] || die "No such wallpaper: $wallpaper"
   install_packages
   $dry || check_settings_work
   install_tree_sitter
@@ -643,7 +642,6 @@ while [ $# -gt 0 ]; do
   shift
 done
 [ -n "$action" ] || { usage; exit 1; }
-[ -z "$wallpaper" ] || [ "$action" = install ] || die "--wallpaper only goes with install"
 
 preflight
 export PATH="$bin:/snap/bin:$PATH"

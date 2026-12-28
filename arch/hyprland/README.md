@@ -76,12 +76,12 @@ do move it, run `install.sh` again.
   an `hl.monitor` line using its description from `hyprctl monitors`.
 - **Keyboard layouts:** `kb_layout` and `kb_options` in `hyprland.lua`. The
   names in the bar are `format-en` and `format-gr` in `waybar/config.jsonc`.
-- **Wallpaper**:
+- **Wallpaper:** `../../wallpaper/cozy-fall.jpg`. To use another:
   `ln -sfn /path/to/image.jpg ~/.config/hypr/wallpaper`, then log in again.
 - **One machine only:** put settings in `hypr/local.lua`. It's loaded last and
   its errors aren't shown.
 
-`hypr/wallpaper` and `hypr/local.lua` differ per machine, so don't commit them.
+`hypr/local.lua` differs per machine, so don't commit it.
 
 Hyprland 0.57 and newer only reads `hyprland.lua`; guides that use
 `hyprland.conf` no longer apply.
