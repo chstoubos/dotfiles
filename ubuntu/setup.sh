@@ -309,6 +309,23 @@ compile_schemas() {
   die "glib-compile-schemas not found"
 }
 
+# patch_extension <uuid> <patch file>: applies a fix from here, once
+patch_extension() {
+  local folder="$data/gnome-shell/extensions/$1" name
+  name="$(basename "$2")"
+  [ -d "$folder" ] || return 0
+  if patch -d "$folder" -p1 -R --dry-run -s < "$2" > /dev/null 2>&1; then
+    item ok "$1 has $name"
+  elif ! patch -d "$folder" -p1 --forward --dry-run -s < "$2" > /dev/null 2>&1; then
+    warn "Couldn't patch $1 with $name. Another version may not need it."
+  elif $dry; then
+    item would "patch $1 with $name"
+  else
+    patch -d "$folder" -p1 --forward --no-backup-if-mismatch -s < "$2"
+    item patched "$1 with $name"
+  fi
+}
+
 install_extensions() {
   say "Installing GNOME extensions"
   local uuid sum tag folder
@@ -328,10 +345,13 @@ install_extensions() {
     mv -T "$tmp/$uuid" "$folder"
     item installed "$uuid"
   done <<< "$extensions"
+  # Forge 89 floats a window with Super + T but can't tile it again
+  patch_extension forge@jmmaranan.com "$here/forge-float-toggle.patch"
 
-  # Our own: the Ubuntu logo that opens the apps
+  # Our own: the Ubuntu logo that opens the apps, and no workspace popup
   link "$here/logo-button" "$data/gnome-shell/extensions/ubuntu-logo@dotfiles"
-  ours+=(ubuntu-logo@dotfiles)
+  link "$here/no-workspace-popup" "$data/gnome-shell/extensions/no-workspace-popup@dotfiles"
+  ours+=(ubuntu-logo@dotfiles no-workspace-popup@dotfiles)
 
   add_to_list org.gnome.shell enabled-extensions "${ours[@]}"
   add_to_list org.gnome.shell disabled-extensions "${replaced[@]}"
@@ -437,8 +457,10 @@ set_shortcuts() {
   # Ten fixed workspaces: Super + 1-0, with Shift to move the window
   set_key $mutter dynamic-workspaces false
   set_key org.gnome.desktop.wm.preferences num-workspaces 10
-  # Otherwise windows on a second monitor belong to no workspace and can't be moved to one
-  set_key $mutter workspaces-only-on-primary false
+  # Workspaces on the main monitor only: the other one keeps its windows on every
+  # workspace. Forge can't tile that one properly: it files each window under the
+  # workspace that was open, so switching can leave windows overlapping there.
+  set_key $mutter workspaces-only-on-primary true
   # Ubuntu's dock has its own Super + number and Super + Shift + number
   set_key org.gnome.shell.extensions.dash-to-dock hot-keys false
   for n in {1..10}; do
@@ -448,10 +470,12 @@ set_shortcuts() {
     set_key $wm move-to-workspace-$n "['<Super><Shift>$key']"
   done
   set_key $wm switch-to-workspace-left "['<Super><Shift>Tab', '<Super>Page_Up', '<Control><Alt>Left']"
-  # Frees Super + Tab. Ubuntu already uses Alt + Tab for switching windows.
-  set_key $wm switch-applications '[]'
-  set_key $wm switch-applications-backward '[]'
-  set_key $wm switch-windows-backward '[]'                  # Alt + Shift switches the language
+  # Alt + Tab: the apps on this workspace, instead of Ubuntu's windows. Frees Super + Tab.
+  set_key $wm switch-applications "['<Alt>Tab']"
+  set_key $wm switch-applications-backward "['<Shift><Alt>Tab']"
+  set_key $wm switch-windows '[]'
+  set_key $wm switch-windows-backward '[]'
+  set_key org.gnome.shell.app-switcher current-workspace-only true
 
   # Windows
   set_key $wm close "['<Super>w', '<Alt>F4']"
@@ -469,11 +493,12 @@ set_shortcuts() {
     set_key $wm "move-to-monitor-${arrow,,}" "['<Super><Ctrl><Shift>$arrow']"
   done
 
-  # Apps, notifications, languages (Alt + Shift, like on Hyprland)
+  # Apps, notifications, languages (Alt + Space, or Alt + Shift like on Hyprland)
   # This also frees Super + Space. It has to be GNOME's own shortcut: the keyboard
   # option grp:alt_shift_toggle can switch without the bar noticing.
-  set_key $wm switch-input-source "['<Alt>Shift_L', '<Shift>Alt_L', 'XF86Keyboard']"
-  set_key $wm switch-input-source-backward "['<Shift>XF86Keyboard']"
+  set_key $wm activate-window-menu '[]'                     # was Alt + Space
+  set_key $wm switch-input-source "['<Alt>space', '<Alt>Shift_L', '<Shift>Alt_L', 'XF86Keyboard']"
+  set_key $wm switch-input-source-backward "['<Shift><Alt>space', '<Shift>XF86Keyboard']"
   put_back /org/gnome/desktop/input-sources/xkb-options     # an earlier version set that option
   set_key org.gnome.desktop.input-sources sources "$(/usr/bin/python3 - "$(gsettings get org.gnome.desktop.input-sources sources)" <<'PY'
 import ast, sys
@@ -488,6 +513,7 @@ PY
 
   # Super + Return: terminal in tmux. Super + Escape: power off or restart.
   custom_key terminal 'Terminal in tmux' '<Super>Return' "alacritty -e $HOME/.config/tmux/open.sh"
+  set_key org.gnome.settings-daemon.plugins.media-keys terminal '[]' # was Ctrl + Alt + T
   custom_key power 'Power off' '<Super>Escape' 'gnome-session-quit --power-off'
   set_key $mutter.wayland.keybindings restore-shortcuts '[]' # was Super + Escape
 
@@ -519,8 +545,11 @@ PY
   set_key $k window-resize-bottom-increase "['<Super><Shift>equal']" "$f"
   set_key $k window-swap-last-active '[]' "$f"              # was Super + Return
   set_key $k prefs-tiling-toggle '[]' "$f"                  # was Super + W
-  set_key $k window-snap-one-third-left '[]' "$f"          # Ctrl + Alt + D shows the desktop
-  set_key $k window-snap-two-third-right '[]' "$f"         # Ctrl + Alt + T opens Ubuntu's terminal
+  # Ctrl + Alt + C, D, E, G and T. Snapping a window also saves "always float" for
+  # its whole app, for good. That stops the app tiling, even in new windows.
+  for key in center one-third-left one-third-right two-third-left two-third-right; do
+    set_key $k "window-snap-$key" '[]' "$f"
+  done
 }
 
 login_shell() { getent passwd "$(id -un)" | cut -d: -f7; }

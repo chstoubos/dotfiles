@@ -1,0 +1,6 @@
+{
+  "uuid": "no-workspace-popup@dotfiles",
+  "name": "No workspace popup",
+  "description": "No popup at the bottom of the screen when switching workspaces with the keyboard.",
+  "shell-version": ["46"]
+}

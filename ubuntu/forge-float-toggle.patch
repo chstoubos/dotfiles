@@ -1,0 +1,61 @@
+Forge 89: Super + T floats a window but can never tile it again.
+
+Forge decides whether a window floats from a copy of its window rules that it
+loads at startup, but saving a new rule (Super + T, Shift + Super + C) only
+writes the file. The second Super + T misses the rule, floats the window again,
+and it stays floating. This keeps the copy in step, lets each window get its own
+rule, and clears rules for single windows at startup, since window ids start over.
+
+setup.sh applies it after installing Forge. Check:  patch -d DIR -p1 --dry-run -R < THIS
+
+--- a/lib/extension/window.js
++++ b/lib/extension/window.js
+@@ -68,6 +68,10 @@
+       !production ? "DEV" : `${PACKAGE_VERSION}-${ext.metadata.version}`
+     }`;
+     this.reloadWindowOverrides();
++    // dotfiles: rules for a single window (wmId) only last a session, and the
++    // reload above already ignores them. Drop them from the file too: window ids
++    // start over, so an old rule could make a new window float.
++    if (this.windowProps) this.ext.configMgr.windowProps = this.windowProps;
+     this._kbd = this.ext.keybindings;
+     this._tree = new Tree(this);
+     this.eventQueue = new Queue();
+@@ -104,7 +108,17 @@
+ 
+     for (let override of overrides) {
+       // if the window is already floating
+-      if (override.wmClass === wmClass && override.mode === "float" && !override.wmTitle) return;
++      // dotfiles: only a rule for this window, or for its whole app, counts.
++      // Another window's rule used to stop this one from getting its own.
++      if (
++        override.wmClass === wmClass &&
++        override.mode === "float" &&
++        !override.wmTitle &&
++        (!override.wmId || (withWmId && override.wmId === wmId))
++      ) {
++        this.windowProps = currentProps;
++        return;
++      }
+     }
+     overrides.push({
+       wmClass: wmClass,
+@@ -115,6 +129,9 @@
+     // Save the updated overrides back to the ConfigManager
+     currentProps.overrides = overrides;
+     this.ext.configMgr.windowProps = currentProps;
++    // dotfiles: isFloatingExempt reads this copy. Without it, the new rule is
++    // missed and Super + T can float a window but never tile it again.
++    this.windowProps = currentProps;
+   }
+ 
+   removeFloatOverride(metaWindow, withWmId) {
+@@ -135,6 +152,8 @@
+     // Save the updated overrides back to the ConfigManager
+     currentProps.overrides = overrides;
+     this.ext.configMgr.windowProps = currentProps;
++    // dotfiles: keep the copy isFloatingExempt reads in step, see addFloatOverride
++    this.windowProps = currentProps;
+   }
+ 
+   toggleFloatingMode(action, metaWindow) {
