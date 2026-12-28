@@ -3,6 +3,7 @@
 #   [user path branch git-status]$
 #
 # Git: (branch ↓behind ↑ahead !conflicts +staged ~modified ?untracked *stashes)
+# Without a branch, as in most submodules, it's (HEAD commit).
 # Over SSH the user becomes user@host in bold orange.
 # After a failed command the $ turns red and the exit code is shown.
 
@@ -39,7 +40,7 @@ _prompt_git() {
       '? '*)             (( ++untracked )) ;;
     esac
   done
-  [[ $branch == '(detached)' ]] && branch=${oid[1,7]}
+  [[ $branch == '(detached)' ]] && branch="HEAD ${oid[1,7]}"
 
   local info=" %F{#928374}(%F{#d3869b}${branch//\%/%%}%f"
   (( behind ))    && info+=" %F{#7daea3}↓$behind%f"
