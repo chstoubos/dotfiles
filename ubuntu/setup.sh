@@ -511,10 +511,9 @@ PY
   set_key $shell toggle-message-tray "['<Super>n']"
   set_key $shell focus-active-notification '[]'
 
-  # Super + Return: terminal in tmux. Super + Escape: power off or restart.
+  # Super + Return: terminal in tmux
   custom_key terminal 'Terminal in tmux' '<Super>Return' "alacritty -e $HOME/.config/tmux/open.sh"
   set_key org.gnome.settings-daemon.plugins.media-keys terminal '[]' # was Ctrl + Alt + T
-  custom_key power 'Power off' '<Super>Escape' 'gnome-session-quit --power-off'
   set_key $mutter.wayland.keybindings restore-shortcuts '[]' # was Super + Escape
 
   # Space Bar: the last two workspaces. The numbers are GNOME's own, above.
