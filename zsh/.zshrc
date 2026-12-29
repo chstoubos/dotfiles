@@ -142,6 +142,9 @@ fi
 # prompt.zsh, next to this file (follows the ~/.zshrc link)
 source "${${(%):-%x}:A:h}/prompt.zsh"
 
+# --- Machine-specific settings (not tracked in dotfiles) -------------------------------
+[[ -r ~/.zshrc.local ]] && source ~/.zshrc.local
+
 # --- Plugins (highlighting has to come last) ---------------------------------------------
 ZSH_AUTOSUGGEST_HIGHLIGHT_STYLE='fg=#928374'   # the terminal's own grey is too dark
 for plugin in zsh-autosuggestions zsh-syntax-highlighting; do
