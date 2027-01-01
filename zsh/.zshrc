@@ -85,20 +85,27 @@ alias vvr='eza -laRL'
 alias df='df -Th'
 alias ip='ip --color'
 alias ipa='ip --color -4 a'
-alias n='netstat -naepout'
-alias running_services='systemctl list-units --type=service'
+alias n='grc netstat -naepout'
+alias ifconfig='grc ifconfig'
 
+# dev helpers
 alias vg='valgrind --leak-check=full --track-origins=yes --show-leak-kinds=all -v'
 alias vgl='valgrind --leak-check=full --track-origins=yes -v --log-file=valgrind.log'
 
+# pacman helpers
+alias pacman_installed="pacman -Qq | fzf --preview 'pacman -Qil {}' --layout=reverse --bind 'enter:execute(pacman -Qil {} | less)'"
+alias pacman_list="pacman -Slq | fzf --preview 'pacman -Si {}' --layout=reverse"
+
+# systemd helpers
+alias systemd_running='systemctl list-units --type=service'
+alias systemd_reload='systemctl daemon-reload'
+
+# journal helpers
+
+# GPG helpers
 alias gpg-FORGET-card='gpgconf --kill gpg-agent'
 alias gpg-SWITCH-card='gpg-connect-agent "scd serialno" "learn --force" /bye'
 alias gpg-WAKE-card='systemctl restart pcscd'
-
-# Browse packages: installed, from the AUR, and everything in the repos
-alias installed_packages="pacman -Qq | fzf --preview 'pacman -Qil {}' --layout=reverse --bind 'enter:execute(pacman -Qil {} | less)'"
-alias installed_aur='pacman -Qm'
-alias packages_list="pacman -Slq | fzf --preview 'pacman -Si {}' --layout=reverse"
 
 alias -g ...='../..'
 alias -g ....='../../..'
