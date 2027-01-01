@@ -122,3 +122,20 @@ tooltip {
   border: 2px solid @foreground;
   border-radius: 12px;
 }
+
+/* Tray menus: solid, as the bar's transparent background above reaches them too */
+menu {
+  padding: 6px;
+  background-color: @background;
+  border: 2px solid @foreground;
+  border-radius: 12px;
+}
+menu menuitem { border-radius: 6px; }
+menu menuitem:hover { background-color: #3c3836; }
+menu menuitem:disabled,
+menu menuitem:disabled * { color: #928374; }
+menu separator {
+  min-height: 1px;
+  margin: 4px 0;
+  background-color: #665c54;
+}
